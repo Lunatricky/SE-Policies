@@ -1,6 +1,6 @@
 # Testing scripts and blueprints (SE Blueprint Organizer)
 
-SE Blueprint Organizer organizes the local blueprint library, updates scripts in those blueprints, and checks that a grid matches a script's recipe. Testing is a filtered view over the same library, not a separate set of folders or names. The current published folder is still `C:\Users\Morto\Tools\SETest` and the repo is still `source\repos\SETest` until the rename lands; the current command is still `setest`. The window title is SE Blueprint Organizer. This file is the contract between the scripts, their blueprints and the app. It applies to every script project (FS, CS, HS, GPS, SM, RG).
+SE Blueprint Organizer organizes the local blueprint library, updates scripts in those blueprints, and checks that a grid matches a script's recipe. Testing is a filtered view over the same library, not a separate set of folders or names. The current published folder is still `C:\Users\Morto\Tools\SETest` and the repo is still `source\repos\SETest` until the rename lands; the current command is still `setest`. The window title is SE Blueprint Organizer. New work goes on the `bp-organizer` branch; `legacy-test-runner` keeps the current test-only app. This file is the contract between the scripts, their blueprints and the app. It applies to every script project (FS, CS, HS, GPS, SM, RG).
 
 ## 1. Blueprints and tags
 
@@ -8,8 +8,8 @@ SE Blueprint Organizer organizes the local blueprint library, updates scripts in
 - Matching uses exact project codes on programmable blocks, for example `[FS]`. That is the project's `pbTag` (default `[<code>]`).
 - Free-form tags such as `missile` or `verified` may sit alongside the project codes on the sidecar. They are for display only, so a person can recognize a script or a ship; they are not used for matching.
 - A blueprint with a sidecar lists the project codes it belongs to. A blueprint with no sidecar still appears for a project if it contains a programmable block tagged with that project's exact code, and the app offers to add the tag to a sidecar.
-- Push into a blueprint from the window or with `setest push FS --blueprint <name>`. Blueprints for several scripts at once belong to a group (section 7). The watcher updates blueprints that carry the project's exact code (in a sidecar or on a tagged programmable block).
-- Blueprints stay in `%APPDATA%\SpaceEngineers\Blueprints\local`. The app backs up `bp.sbc` before every change.
+- Update scripts (section 11) pushes into a blueprint from the window, from the script view, or with `setest push FS --blueprint <name>`. Blueprints for several scripts at once belong to a group (section 7). The watcher updates blueprints that carry the project's exact code (in a sidecar or on a tagged programmable block).
+- Blueprints stay in `%APPDATA%\SpaceEngineers\Blueprints\local`. Every write snapshots to `.history` first (section 12). The indexer skips `Blueprints\.history` and any leftover `_setest-backup` folders.
 - Folders still named `TEST-…`, and any leftover `_setest-backup` folder or 30-day deleted list, stay on disk. There is no migration; delete them by hand if you no longer want them.
 
 ## 2. PB tag
@@ -18,11 +18,11 @@ SE Blueprint Organizer organizes the local blueprint library, updates scripts in
 - The first push to a blueprint without a tagged block asks which block to use and appends the tag. After that the block is found by the exact project code.
 - In-game feature-test auto checks (section 6) run against the PB whose name contains that tag.
 
-## 3. Project manifest (currently `setest.json`)
+## 3. Project manifest (`blueprint-organizer.json`)
 
 One file per script project, at the MDK project root next to the `.csproj`. SE Blueprint Organizer's `settings.json` only lists project folders; everything about a script lives here.
 
-**TBD — project manifest file name.** The file is still named `setest.json`. A new name has not been chosen. Candidates: `sbp.json`, `blueprint-organizer.json`. This document uses `setest.json` until one is picked. The blueprint sidecar stays `setest-bp.json`.
+**Project manifest file name (decided 2026-12-07).** The file is named `blueprint-organizer.json` (`sbp.json` was rejected). Until the app switches, the file is still `setest.json` and this document uses that name for current commands and paths. The blueprint sidecar stays `setest-bp.json`.
 
 | Field | Meaning |
 | --- | --- |
@@ -40,7 +40,11 @@ Add or close projects in the SE Blueprint Organizer window (**Add project…**, 
 
 ## 4. Custom Data rule
 
-A script keeps everything it stores in Custom Data inside its own named INI sections (`[Flight Systems]`, `[GPS Library]`) and lists them in `customData`. A block can carry several scripts' data, and "clear Custom Data" must only remove the pushed script's sections: the app parses the text as INI, drops only the listed sections, and leaves other sections, a non-INI preamble and all other text byte for byte. A script that cannot do this sets `ownsWholePbCustomData` and may only use its own PB's Custom Data. New data goes in a new section name that is added to `customData` in the same change.
+A script keeps everything it stores in Custom Data inside its own named INI sections (`[Flight Systems]`, `[GPS Library]`) and lists them in `customData`. A block can carry several scripts' data. Each script may clear only its own owned sections; other scripts' sections are never cleared. Static test (section 10) flags foreign sections for manual review and does not remove them.
+
+How a push writes Custom Data, including the save-and-restore path and the open reset-own-sections question, is in section 11. What a recipe may list, and that INI defaults are validated only on a fresh install, is in `Shared/RECIPES.md`.
+
+A script that cannot stay in named sections sets `ownsWholePbCustomData` and may only use its own PB's Custom Data. New data goes in a new section name that is added to `customData` in the same change.
 
 ## 5. Build stamp
 
@@ -50,11 +54,11 @@ Every push writes one line at the top of the script:
 // <code> <shortsha> <branch>[ +dirty]
 ```
 
-Example: `// FS 41af58e size-cleanup-dock-gps +dirty`. It comes from git in the script's repo. `+dirty` means uncommitted changes (an untracked project manifest, currently `setest.json`, or an untracked `recipe.json` doesn't count). A test or Verify result is only about the commit in the stamp, so run checks clean when you can. The app shows the stamp for each programmable block in the push picker and in the Scripts column of the blueprint picker. An older stamp line is replaced on the next push.
+Example: `// FS 41af58e size-cleanup-dock-gps +dirty`. It comes from git in the script's repo. `+dirty` means uncommitted changes (an untracked project manifest, currently `setest.json`, or an untracked `recipe.json` doesn't count). A test result is only about the commit in the stamp, so run checks clean when you can. The app shows the stamp for each programmable block in the push picker and in the Scripts column of the blueprint picker. An older stamp line is replaced on the next push.
 
 ## 6. Test spec format
 
-Specs live in `MD files/Tests/<code>/<Feature>.md`. One file per feature, one `##` heading per test. These are in-game feature tests a person runs; they are not Static check or Verify (section 10). The ID is `<code>.<Feature>.<Case>`, for example `FS.DockGps.StaticSave`. The same ID goes in the `Tests:` line of the commit that changes the feature (`Tests: FS.DockGps.StaticSave, FS.DockGps.SkipShip`). The same line ends with `recipe updated` or `recipe N/A` (section 9, `Shared/RECIPES.md`).
+Specs live in `MD files/Tests/<code>/<Feature>.md`. One file per feature, one `##` heading per test. These are formal in-game feature tests a person runs; they are not Static check, Static test, or the on-demand Runtime test (section 10). The ID is `<code>.<Feature>.<Case>`, for example `FS.DockGps.StaticSave`. The same ID goes in the `Tests:` line of the commit that changes the feature (`Tests: FS.DockGps.StaticSave, FS.DockGps.SkipShip`). The same line ends with `recipe updated` or `recipe N/A` (section 9, `Shared/RECIPES.md`).
 
 ```text
 ## FS.DockGps.StaticSave
@@ -77,7 +81,7 @@ Rules:
 - `requires:` lists IDs. A test is not run (or its result is not trusted) until each ID passed. A feature's "base" test comes first and the others require it.
 - `setup:` names the blueprints and the exact world state at the start, including Custom Data that must be present or absent. There is no required blueprint name.
 - `steps:` are things a person does in game, numbered, each short. Include the wait times the script needs.
-- `auto checks:` run on the saved world after the steps, so the last step must be "save the world". Each `- ` line is one check; no backticks. Values are `key=value`, strings in double quotes. These checks are part of the in-game feature test, not Verify.
+- `auto checks:` run on the saved world after the steps, so the last step must be "save the world". Each `- ` line is one check; no backticks. Values are `key=value`, strings in double quotes. These checks are part of the formal feature test, not Static test.
 - `manual checks:` are yes/no questions about what automation can't see (HUD, menus, behavior).
 - A test passes when every auto check is true and every manual check is answered yes.
 
@@ -105,28 +109,54 @@ Add new check kinds here when a feature needs one.
 
 ## 8. Blueprint sidecar: `setest-bp.json`
 
-- The app writes `setest-bp.json` next to `bp.sbc` on copy and push: family, version, canonical, scripts (exact project codes used for matching), free-form tags (display only), source, notes, and per script the last push (sha, branch, dirty, time, tested). The sidecar name stays `setest-bp.json`. Mark a result with `setest sidecar set <bp> --tested FS=true` (or the sidecar editor); the next push resets it to unknown.
-- The game may drop the file when a blueprint is re-saved (Ctrl+B). The app notices and offers to restore it from its index or from a backup.
-- Old versions of a blueprint can be cleaned up by family (keep newest, keep selected, delete older than).
+- The app writes `setest-bp.json` next to `bp.sbc` on copy and push: family, version, canonical, scripts (exact project codes used for matching), free-form tags (display only), source, notes, and per script the last push (sha, branch, dirty, time, tested). The sidecar name stays `setest-bp.json`.
+- `source` is a folder path relative to `Blueprints\local`, not just a name, so two blueprints with the same name in different folders stay distinct.
+- Mark a result with `setest sidecar set <bp> --tested FS=true` (or the sidecar editor); the next push resets it to unknown.
+- The game may drop the file when a blueprint is re-saved (Ctrl+B). The app notices and offers to restore it from its index or from a `.history` snapshot (section 12).
 
 ## 9. Recipes: `recipe.json`
 
-- A project may keep `recipe.json` next to the project manifest (currently `setest.json`; it may stay untracked; it doesn't make the stamp `+dirty`). Per setup name it lists what that setup needs: grids (name, station or ship), blocks (type, subtype, name, tag, `tagIn`, group, count), block groups, the PB to tag (`pbTags`), Custom Data sections to write (only sections the project owns in `customData`), sections that must be absent, and sidecar family and tags. Every tag item has a `tagIn` field for where the script actually reads the tag (section 5a of `Shared/RECIPES.md`). Items are marked required or optional, each with a why-note.
-- **Check setup** (`setest check-setup <blueprint> --setup NAME`) is read-only and reports each item as OK, MISSING or WRITE. **Apply setup** (`setest apply-setup ...`) never builds blocks: it tags the PB, writes the missing Custom Data sections or keys, and updates the sidecar, after a backup. Missing blocks are built in game.
+- A `recipe.json` next to the project manifest is optional. If the file is there, it is used. If it is missing, every recipe-only step is skipped without an error: recipe checks, Apply recipe, and setup selection. Update scripts, INI defaults and Static test still run. The file may stay untracked; it doesn't make the stamp `+dirty`.
+- Setups are **Minimal**, **Full**, and named setups (for example `Docking`), which add optional items on top of Minimal. There is no recipe `"runtime"` section; Static test uses the required and optional items already in the file. Item format, `tagIn`, why-notes and the same-commit rule: `Shared/RECIPES.md`.
+- When a recipe exists, **Check setup** (`setest check-setup <blueprint> --setup NAME`) is the recipe part of Static check (section 10). **Apply recipe** (`setest apply-setup ...`) never builds blocks: it snapshots to `.history` first (section 12), then tags the PB, writes missing owned Custom Data keys (section 11) and updates the sidecar. Missing blocks are built in game.
 - A test spec's `setup:` lines and the recipe should describe the same blueprint; the recipe is the checkable version. The FS Dock test beds `DockShip`, `DockStation` and `DockTarget` are described in `Tests/FS/DockGps.md`.
-- **Every script keeps its recipe current.** A commit that changes what the grid needs (a block lookup, a name or tag match or where the tag is read, a group, a Custom Data section or key, an IGC tag or argument, a surface or a projection requirement) updates `recipe.json` (and the `customData` list above) in the same commit, and its `Tests:` line ends with `recipe updated` or `recipe N/A`. Required and optional items, notes, group recipes and the validation step: `Shared/RECIPES.md`.
-- Recipes exist for FS (`Minimal`, `Docking`, `Full` and the three Dock test beds), MS, MG, TC and the MSL group recipe file; see the table in `Shared/RECIPES.md`.
+- Recipes exist for FS, MS, MG, TC and the MSL group file; see the table in `Shared/RECIPES.md`.
 
-## 10. Static check and Verify
+## 10. Static check, Static test, and Runtime test
 
-Two checks sit next to each other. Neither launches the game. Neither is tied to Update scripts (a push), and Verify is not run automatically after a push.
+These are three separate actions. Static check and Static test do not launch the game. They are not merged.
 
-- **Static check** looks at the blueprint without requiring a push: tagged programmable blocks have a script, required groups exist, missing blocks are reported against the recipe, and Custom Data can be validated. This is the smoke check. `check-setup` is the current command for the recipe part. Apply setup can write tags, owned Custom Data and the sidecar, but never creates blocks.
-- **Verify** (the former Runtime Test) is a standalone check of files already pushed into a blueprint. It is not a post-push step and does not depend on Update scripts. It checks the build stamp, script content and tags, Custom Data (owned sections only), recipe compliance (required blocks, groups, sections, absent sections), the `setest-bp.json` sidecar, projected grids, and a round-trip integrity check. It does not run in game.
+- **Static check** is the pre-push smoke check already in these docs. It looks at the blueprint without requiring a push: tagged programmable blocks, required groups, missing blocks against the recipe when one exists, and Custom Data. `check-setup` is the current command for the recipe part. Apply recipe can write tags, missing owned keys and the sidecar, but never creates blocks.
+- **Static test** (the file check these docs used to call Verify) is a read-only inspection of the blueprint files on disk after a push: names, tags, structure, the build stamp, script content, recipe items when a recipe exists, the sidecar, projected grids, and a round-trip integrity check. It flags other scripts' Custom Data sections for manual review. It only reports problems; it never restores a backup and never clears or wipes Custom Data.
+- **Runtime test** (name undecided) is manual and on demand: a person launches the game, loads the blueprint, runs the script, then the game files or a newly saved blueprint are checked. It is not automated and is not a gate on every push. It is a sanity check before publishing a blueprint. Formal in-game feature specs stay in section 6.
 
-In-game feature tests (section 6) stay separate: a person runs the steps in game, saves the world, and answers the manual checks.
+## 11. Update scripts
 
-## 11. Projectors
+Update scripts is the push: write the current script into the matching programmable blocks. Every write snapshots to `.history` first (section 12).
+
+- Before the push, the app saves the script's owned Custom Data sections. If the push's own checks fail, that saved copy is the Custom Data restore source; the `.history` snapshot is the blueprint restore.
+- The push merges Custom Data by filling only missing owned keys with the INI default. Existing player values are never overwritten. Previous key order is kept and new keys are appended, for readability only.
+- Owned-section clearing and the optional full wipe live here, not in Static test. A script still clears only its own sections (section 4).
+- **OPEN:** an optional "clear the script's own Custom Data sections before writing" step conflicts with the merge rule that keeps player values. Undecided: drop it, or keep it as an explicit reset-to-defaults toggle.
+- From the script view, selecting a script lists every blueprint that carries its exact project code, with an **Update all** action. A checkbox per grid, all ticked by default, lets the user exclude any. Each grid is processed independently: its own `.history` snapshot, its own Custom Data merge, recipe steps skipped where it has no `recipe.json`, and a per-grid result summary.
+
+## 12. Backups and deletes
+
+- The single backup policy is a snapshot to `Blueprints\.history` (beside `local`) before every write: Update scripts, Apply recipe, and any other blueprint edit. The game never lists that folder. The indexer skips it and any leftover `_setest-backup` folders.
+- Snapshots are compressed with 7-Zip if `7z.exe` is present, otherwise Zip.
+- Retention is per family: keep the 1–2 most recent snapshots per family, not per blueprint.
+- Delete guards are dropped: canonical, source and last-of-family blueprints are not protected. A delete still snapshots first. Per-family snapshots keep at least one copy of the grid; the aim is to preserve the build's look, not specific settings.
+
+## 13. Duplicates
+
+- An exact duplicate is the same grid hash. The hash ignores names, ownership and position: copies that differ only in those count as exact duplicates.
+- A near-duplicate is considered only among similarly named blueprints; unrelated names are never compared. Names are similar after stripping V2-style versions, dates, "copy", and `_1` / `_2` / `_1_1` suffixes. Among those, block count within 10 % is the secondary filter.
+
+## 14. Workshop preparation
+
+Workshop preparation writes thumbnails, version stamps and a ready folder. It does not upload to Steam.
+
+## 15. Projectors
 
 - PBs inside a projector's stored projection (a missile a ship prints, a drone a printer builds) are pushed like live PBs: everything carrying the tag is updated, live and projected, and picking a live PB also takes the projected PBs of the same name. The app lists them as `Projector "<name>" > grid <grid> > PB`.
 - Recipe `blocks`, `grids` and `groups` items count only built grids unless the item says `"inProjection": true`.
