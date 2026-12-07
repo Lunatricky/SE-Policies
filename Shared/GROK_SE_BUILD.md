@@ -252,3 +252,12 @@ Grid-local and world vectors do not mix. The math still compiles, looks right on
 - **Partial files must be listed in the `.csproj`** (`<Compile Include="Domain\X.cs" />`). A new file MDK does not compile is silently missing.
 - **Do not rewrite a block's Custom Data that fails `MyIni.TryParse`.** Skip the write; never replace text the player wrote with a fresh template.
 - **Number text on the wire (GPS, IGC, Storage) uses `.` as the decimal separator**, but `System.Globalization` is not available. Write with `d.ToString("R").Replace(',', '.')` and parse by mapping `.` and `,` to the current decimal separator before `double.TryParse`.
+
+---
+
+## 16. Recipe stays current
+
+- Every script project has a `recipe.json` next to its `setest.json`. It lists what the script needs on the grid, each item marked required (the script or the feature fails without it) or optional (feature-specific), with a short note naming the code that decides it.
+- A commit that adds, removes or renames a block lookup, a name or tag match, a block group, a Custom Data section or key (or its default), an IGC tag or argument, an LCD or cockpit surface, or a projection requirement updates `recipe.json` in the same commit. A new or changed Custom Data section also updates the `customData` list in `setest.json`. A group recipe is updated when a member's IGC or argument contract changes.
+- Validate with `setest check-setup` before the commit. The commit's `Tests:` line ends with `recipe updated` or `recipe N/A`, and the review checklist asks it.
+- Details, item format and the current recipes: `Shared/RECIPES.md`. How SETest uses them: `Shared/TESTING.md` section 9.

@@ -49,7 +49,7 @@ Example: `// FS 41af58e size-cleanup-dock-gps +dirty`. It comes from git in the 
 
 ## 6. Test spec format
 
-Specs live in `MD files/Tests/<code>/<Feature>.md`. One file per feature, one `##` heading per test. The ID is `<code>.<Feature>.<Case>`, for example `FS.DockGps.StaticSave`. The same ID goes in the `Tests:` line of the commit that changes the feature (`Tests: FS.DockGps.StaticSave, FS.DockGps.SkipShip`).
+Specs live in `MD files/Tests/<code>/<Feature>.md`. One file per feature, one `##` heading per test. The ID is `<code>.<Feature>.<Case>`, for example `FS.DockGps.StaticSave`. The same ID goes in the `Tests:` line of the commit that changes the feature (`Tests: FS.DockGps.StaticSave, FS.DockGps.SkipShip`). The same line ends with `recipe updated` or `recipe N/A` (section 9, `Shared/RECIPES.md`).
 
 ```text
 ## FS.DockGps.StaticSave
@@ -107,7 +107,9 @@ Add new check kinds here when a feature needs one.
 
 - A project may keep `recipe.json` next to `setest.json` (it may stay untracked; it doesn't make the stamp `+dirty`). Per setup name it lists what `TEST-<code>-<setup>` needs: grids (name, station or ship), blocks (type, subtype, name, tag, group, count), block groups, the PB to tag (`pbTags`), Custom Data sections to write (only sections the project owns in `customData`), sections that must be absent, and sidecar family and tags. Items are required unless `"required": false`.
 - **Check setup** (`setest check-setup TEST-FS-DockShip`) is read-only and reports each item as OK, MISSING or WRITE. **Apply setup** (`setest apply-setup ...`) never builds blocks: it tags the PB, writes the missing Custom Data sections or keys, and updates the sidecar, after a backup. Missing blocks are built in game.
-- A test spec's `setup:` lines and the recipe should describe the same blueprint; the recipe is the checkable version. FS has a starter recipe for `DockShip`, `DockStation` and `DockTarget` (see `Tests/FS/DockGps.md`).
+- A test spec's `setup:` lines and the recipe should describe the same blueprint; the recipe is the checkable version. The FS Dock test beds `DockShip`, `DockStation` and `DockTarget` are described in `Tests/FS/DockGps.md`.
+- **Every script keeps its recipe current.** A commit that changes a block lookup, a name or tag match, a group, a Custom Data section or key, an IGC tag or argument, a surface or a projection requirement updates `recipe.json` (and the `customData` list above) in the same commit, and its `Tests:` line ends with `recipe updated` or `recipe N/A`. Required and optional items, notes, group recipes and the validation step: `Shared/RECIPES.md`.
+- Recipes now exist for FS (`Minimal`, `Docking`, `Full` and the three Dock test beds), MS, MG, TC and the MSL group; see the table in `Shared/RECIPES.md`.
 
 ## 10. Projectors
 
