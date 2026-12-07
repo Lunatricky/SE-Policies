@@ -104,19 +104,20 @@ Each script (or group) can ship a recipe that describes the minimum blocks, grou
 ```
 
 ### What the app does with a recipe
-- On “Make test copy” or a new “Apply setup” action, offer the available recipes (bare / advanced / custom).
-- Create or update the required blocks/groups where possible (or report what is missing so the user can add them in the game).
+- On “Make test copy” or a new “Apply setup” / “Check setup” action, offer the available recipes (bare / advanced / custom).
+- Scan the blueprint’s grids for every required block, group, and tag listed in the recipe.
+- **Warn clearly about anything missing** (e.g. “Missing: Camera in group ‘Fire Control’”, “No PB tagged [MG]”, “Group ‘Missile 1’ not found”). Distinguish required (bare) vs optional/recommended (advanced).
+- Still allow the rest of the setup to be applied (Custom Data, tags, sidecar) even when blocks are missing, so the user can finish the grid in-game and re-check.
 - Write the suggested Custom Data into the correct programmable blocks.
 - Tag the PBs with the correct `pbTag`s.
 - Write/update the blueprint sidecar with the family, scripts, and tags from the recipe.
 - For groups, the recipe can span multiple scripts and describe the combined layout.
+- Optional later: attempt to create missing blocks/groups where the blueprint format allows it.
 
 ### Practical limits
 - The app cannot freely create arbitrary blocks inside an existing blueprint’s `bp.sbc` without careful XML work (or by starting from a template blueprint).
-- First version can:
-  - Start from a known template or empty-ish blueprint.
-  - Or only *verify* and *report* missing pieces + write Custom Data / tags / sidecar.
-  - Later version can do deeper structural updates if desired.
+- First version focuses on **verification and warnings** for missing blocks/groups/tags, plus writing Custom Data, tags, and the sidecar.
+- Later version can attempt deeper structural updates (adding blocks) if desired.
 
 ## 5. Suggested first implementation slice
 
@@ -125,7 +126,7 @@ Each script (or group) can ship a recipe that describes the minimum blocks, grou
 3. Family view in the blueprint picker + “keep this / delete older”.
 4. Group definition that lists member codes.
 5. Group-aware push and watcher.
-6. Recipe file per script/group + “Apply setup” that writes Custom Data, tags, and sidecar (structural block creation as a later step).
+6. Recipe file per script/group + “Apply setup” / “Check setup” that warns about missing blocks, writes Custom Data, tags, and sidecar (structural block creation as a later step).
 
 ## 6. Open questions
 
