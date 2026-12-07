@@ -257,4 +257,5 @@ Decided by Daniel on a call. Supersedes the "Runtime Test" / "Verify" wording ab
 - **Workshop preparation does not upload** (decided by Daniel on the call): thumbnails, version stamps and a ready folder only; Steam upload rejected as too much.
 - **Name similarity gates the near-duplicate check** (clarified by Daniel on the call): block count within 10 % is only a secondary filter among similarly named blueprints; unrelated names are never compared.
 - **Branch names approved** (Daniel on the call): `legacy-test-runner` keeps the current master; `bp-organizer` is for the SE Blueprint Organizer work.
+- **Recipe file is optional** (decided by Daniel, 2026-12-07): if a script has a recipe.json (Minimal / Full / named setups) it is used; if not, that is fine and every step that needs it is skipped (recipe checks, Apply recipe, setup selection) without an error. Pushing scripts, INI defaults and the Static file checks still run.
 - The rest of the docs (TESTING.md, RECIPES.md, GROK_SE_BUILD.md section 16) still use the old Verify wording and will be updated in a later pass.
