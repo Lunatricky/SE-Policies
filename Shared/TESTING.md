@@ -6,7 +6,7 @@ SETest (`C:\Users\Morto\Tools\SETest`, repo `source\repos\SETest`) pushes a scri
 
 - A blueprint named `TEST-<code>-<setup>` belongs to the script with that code. Examples: `TEST-FS-DockShip`, `TEST-FS-DockStation`, `TEST-CS-Turrets`.
 - `<code>` is the manifest `code` (FS, CS, HS, GPS, SM, RG). `<setup>` is a short CamelCase or hyphenated name for the ship or station.
-- Push into one with `setest push FS --blueprint TEST-FS-DockShip` (or the window). Any other blueprint can be chosen too, but only `TEST-` ones are offered by default and the watcher only touches `TEST-<code>-*`.
+- Push into one with `setest push FS --blueprint TEST-FS-DockShip` (or the window). Blueprints for several scripts at once are named after a group (section 7). Any other blueprint can be chosen too, but only `TEST-` ones are offered by default and the watcher only touches `TEST-<code>-*`.
 - Blueprints stay in `%APPDATA%\SpaceEngineers\Blueprints\local`. SETest backs up `bp.sbc` before every change.
 
 ## 2. PB tag
@@ -90,3 +90,27 @@ Check lines (they act on the PB whose name contains the project's pbTag; add `pb
 | `block-name-contains tag="[FS]"` | some programmable block name contains the tag (the script was pushed to this world) |
 
 Add new check kinds here when a feature needs one.
+
+## 7. Groups: `TEST-<group>-<setup>`
+
+- Scripts tested together form a group, defined in SETest's `settings.json` (window: **Add group…**; CLI: `setest group add MSL --name "Missile launch" --members MS,MG,TC`). Group codes are 1 to 6 letters or digits and never a project code.
+- `TEST-MSL-Launch` belongs to the group. `setest push MSL` gives each member's PB (found by that member's `pbTag`) its own script, in the group's blueprints and in the members' own `TEST-<code>-*` blueprints. Members already at the same clean commit are skipped as current; `--again` pushes anyway.
+- The watcher pushes a member's new deploy into its groups' blueprints too.
+
+## 8. Blueprint sidecar: `setest-bp.json`
+
+- SETest writes `setest-bp.json` next to `bp.sbc` on copy and push: family, version, canonical, scripts, tags, source, notes, and per script the last push (sha, branch, dirty, time, tested). Mark a result with `setest sidecar set <bp> --tested FS=true` (or the sidecar editor); the next push resets it to unknown.
+- The game may drop the file when a blueprint is re-saved (Ctrl+B). SETest notices and offers to restore it from its index or from the backup under `_setest-backup`.
+- Old versions of a blueprint can be cleaned up by family (keep newest, keep selected, delete older than). Deleted folders are zipped to `_setest-backup\_deleted` first and kept 30 days (`DeletedBackupDays`).
+
+## 9. Recipes: `recipe.json`
+
+- A project may keep `recipe.json` next to `setest.json` (it may stay untracked; it doesn't make the stamp `+dirty`). Per setup name it lists what `TEST-<code>-<setup>` needs: grids (name, station or ship), blocks (type, subtype, name, tag, group, count), block groups, the PB to tag (`pbTags`), Custom Data sections to write (only sections the project owns in `customData`), sections that must be absent, and sidecar family and tags. Items are required unless `"required": false`.
+- **Check setup** (`setest check-setup TEST-FS-DockShip`) is read-only and reports each item as OK, MISSING or WRITE. **Apply setup** (`setest apply-setup ...`) never builds blocks: it tags the PB, writes the missing Custom Data sections or keys, and updates the sidecar, after a backup. Missing blocks are built in game.
+- A test spec's `setup:` lines and the recipe should describe the same blueprint; the recipe is the checkable version. FS has a starter recipe for `DockShip`, `DockStation` and `DockTarget` (see `Tests/FS/DockGps.md`).
+
+## 10. Projectors
+
+- PBs inside a projector's stored projection (a missile a ship prints, a drone a printer builds) are pushed like live PBs: everything carrying the tag is updated, live and projected, and picking a live PB also takes the projected PBs of the same name. SETest lists them as `Projector "<name>" > grid <grid> > PB`.
+- Recipe `blocks`, `grids` and `groups` items count only built grids unless the item says `"inProjection": true`.
+- In game, paste the blueprint again after a push: a projector already in the world keeps the projection it loaded, so it keeps printing the old script. Check the printed grid's PB stamp to confirm.
