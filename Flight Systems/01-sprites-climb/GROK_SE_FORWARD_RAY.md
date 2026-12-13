@@ -1,6 +1,6 @@
 # Grok build — predictive forward ray
 
-Read `GROK_SE_BUILD.md` first. Scope only.
+Read `MD files/Scripts/GROK_SE_BUILD.md` first. Scope only.
 
 **Branch: `multiSpritesWideLcd`.** On first edit: `git branch --show-current`. If it is not that name, stop and ask.
 

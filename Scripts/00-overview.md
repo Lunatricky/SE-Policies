@@ -11,6 +11,6 @@ All scripts live in the `Lunatricky/FlightSystems` repo. Each is a separate MDK 
 | System Manager | Overseer (threat / mission / arguments) | `MD files/System Manager/` |
 | Railgun-GAU | Railgun salvo | `MD files/Railgun-GAU/` |
 
-Global rules: `MD files/GROK_SE_BUILD.md` and `MD files/Shared/00-guidelines.md`.
+Global rules: `MD files/Scripts/GROK_SE_BUILD.md` and `MD files/Scripts/00-guidelines.md`. Git and task-vs-policy rules shared with the app: `MD files/Shared/COMMON_RULES.md`. SE Blueprint Organizer (the app, not a script): `MD files/BlueprintOrganizer/APP_BUILD.md`.
 
 Topic-specific chats add goals; they do not override the shared rules.

@@ -2,7 +2,7 @@
 
 A recipe says what a script needs on the grid: the blocks it looks up, the names and tags it matches, the block groups, the Custom Data it reads, the IGC contract and the screens. The file is optional: if it is there, SE Blueprint Organizer uses it (Static check / `setest check-setup`, Apply recipe / `setest apply-setup`); if it is missing, those recipe-only steps are skipped without an error. The recipe is the checkable version of what the code does, so when a file exists it must change when the code does.
 
-Commands and file format: the app's README (section Recipes; currently `SETest/README.md`) and `Shared/TESTING.md` sections 9–11. This file is the rule. Pushing scripts, INI defaults and Static test still run with no recipe (`TESTING.md` sections 10–11).
+Commands and file format: the app's README (section Recipes; currently `SETest/README.md`) and `TESTING.md` sections 9–11. This file is the rule. Pushing scripts, INI defaults and Static test still run with no recipe (`TESTING.md` sections 10–11).
 
 ---
 
@@ -108,3 +108,12 @@ Examples from the current recipes: FS `[FS_home]`, `[FS_trigger]` (connector and
 | group MSL (MS + MG + TC) | `Missiles/MSL.recipe.json` | `Launch`, `Printer` (add the group with `setest group add MSL --name "Missile launch" --members MS,MG,TC --recipe <path>`) |
 
 Projects without a recipe: Combat Systems (CS), Hive Systems (HS), Railgun-GAU (RG). That is fine; recipe-only steps are skipped. A recipe can be added later when those projects want the checks.
+
+## 8. Recipe stays current (script commits)
+
+This rule used to be section 16 of the script policy (MD files/Scripts/GROK_SE_BUILD.md), which now points here.
+
+- A script project may keep a `recipe.json` next to its project manifest (named `blueprint-organizer.json`; until the app switches the file is still `setest.json`). The recipe is optional: if it is missing, recipe-only steps are skipped without an error (`TESTING.md` section 9). When the file exists, it lists what the script needs on the grid as Minimal, Full and named setups. Each item is required (the script or the feature fails without it) or optional (feature-specific), with a short why-note naming the code that decides it. Every tag item has a `tagIn` field for where the script actually reads the tag: `name`, `customData` or `either` (the three the call listed). The implemented field also has `both`, plus `tagPrefer` and `cdMatch` — see sections 2–7 of this file.
+- When a `recipe.json` exists, a commit that changes what the grid needs (a block lookup, a name or tag match or where the tag is read, a block group, a Custom Data section or key or its default, an IGC tag or argument, an LCD or cockpit surface, or a projection requirement) updates it in the same commit. A new or changed Custom Data section also updates the `customData` list in the project manifest. A group recipe is updated when a member's IGC or argument contract changes.
+- Validate with Static check (`setest check-setup`) before the commit when a recipe exists. The commit's `Tests:` line ends with `recipe updated` or `recipe N/A`, and the review checklist asks it.
+- Recipes exist for FS, MG, MS and TC, plus the MSL group recipe file. Details and item format: sections 1–7 of this file. How SE Blueprint Organizer uses them: `TESTING.md` sections 9–11.

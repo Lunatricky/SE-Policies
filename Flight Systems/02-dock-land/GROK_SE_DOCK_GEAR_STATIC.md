@@ -1,6 +1,6 @@
 # Grok build — gear altitude helper and FS_STATIC stamp
 
-Read `GROK_SE_BUILD.md` first. This file is scope only.
+Read `MD files/Scripts/GROK_SE_BUILD.md` first. This file is scope only.
 
 **Branch: `dock-gear-static`**, cut from current `master` of `Lunatricky/FlightSystems`.  
 On first edit: `git branch --show-current`. If it is `master`, `git checkout -b dock-gear-static` and continue. If it is already `dock-gear-static`, continue. Any other name: stop and ask.

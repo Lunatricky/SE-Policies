@@ -42,7 +42,7 @@ Add or close projects in the SE Blueprint Organizer window (**Add project…**, 
 
 A script keeps everything it stores in Custom Data inside its own named INI sections (`[Flight Systems]`, `[GPS Library]`) and lists them in `customData`. A block can carry several scripts' data. Each script may clear only its own owned sections; other scripts' sections are never cleared. Static test (section 10) flags foreign sections for manual review and does not remove them.
 
-How a push writes Custom Data, including the save-and-restore path and the open reset-own-sections question, is in section 11. What a recipe may list, and that INI defaults are validated only on a fresh install, is in `Shared/RECIPES.md`.
+How a push writes Custom Data, including the save-and-restore path and the open reset-own-sections question, is in section 11. What a recipe may list, and that INI defaults are validated only on a fresh install, is in `RECIPES.md`.
 
 A script that cannot stay in named sections sets `ownsWholePbCustomData` and may only use its own PB's Custom Data. New data goes in a new section name that is added to `customData` in the same change.
 
@@ -58,7 +58,7 @@ Example: `// FS 41af58e size-cleanup-dock-gps +dirty`. It comes from git in the 
 
 ## 6. Test spec format
 
-Specs live in `MD files/Tests/<code>/<Feature>.md`. One file per feature, one `##` heading per test. These are formal in-game feature tests a person runs; they are not Static check, Static test, or the on-demand Runtime test (section 10). The ID is `<code>.<Feature>.<Case>`, for example `FS.DockGps.StaticSave`. The same ID goes in the `Tests:` line of the commit that changes the feature (`Tests: FS.DockGps.StaticSave, FS.DockGps.SkipShip`). The same line ends with `recipe updated` or `recipe N/A` (section 9, `Shared/RECIPES.md`).
+Specs live in `MD files/Tests/<code>/<Feature>.md`. One file per feature, one `##` heading per test. These are formal in-game feature tests a person runs; they are not Static check, Static test, or the on-demand Runtime test (section 10). The ID is `<code>.<Feature>.<Case>`, for example `FS.DockGps.StaticSave`. The same ID goes in the `Tests:` line of the commit that changes the feature (`Tests: FS.DockGps.StaticSave, FS.DockGps.SkipShip`). The same line ends with `recipe updated` or `recipe N/A` (section 9, `RECIPES.md`).
 
 ```text
 ## FS.DockGps.StaticSave
@@ -117,10 +117,10 @@ Add new check kinds here when a feature needs one.
 ## 9. Recipes: `recipe.json`
 
 - A `recipe.json` next to the project manifest is optional. If the file is there, it is used. If it is missing, every recipe-only step is skipped without an error: recipe checks, Apply recipe, and setup selection. Update scripts, INI defaults and Static test still run. The file may stay untracked; it doesn't make the stamp `+dirty`.
-- Setups are **Minimal**, **Full**, and named setups (for example `Docking`), which add optional items on top of Minimal. There is no recipe `"runtime"` section; Static test uses the required and optional items already in the file. Item format, `tagIn`, why-notes and the same-commit rule: `Shared/RECIPES.md`.
+- Setups are **Minimal**, **Full**, and named setups (for example `Docking`), which add optional items on top of Minimal. There is no recipe `"runtime"` section; Static test uses the required and optional items already in the file. Item format, `tagIn`, why-notes and the same-commit rule: `RECIPES.md`.
 - When a recipe exists, **Check setup** (`setest check-setup <blueprint> --setup NAME`) is the recipe part of Static check (section 10). **Apply recipe** (`setest apply-setup ...`) never builds blocks: it snapshots to `.history` first (section 12), then tags the PB, writes missing owned Custom Data keys (section 11) and updates the sidecar. Missing blocks are built in game.
 - A test spec's `setup:` lines and the recipe should describe the same blueprint; the recipe is the checkable version. The FS Dock test beds `DockShip`, `DockStation` and `DockTarget` are described in `Tests/FS/DockGps.md`.
-- Recipes exist for FS, MS, MG, TC and the MSL group file; see the table in `Shared/RECIPES.md`.
+- Recipes exist for FS, MS, MG, TC and the MSL group file; see the table in `RECIPES.md`.
 
 ## 10. Static check, Static test, and Runtime test
 
@@ -150,8 +150,11 @@ Update scripts is the push: write the current script into the matching programma
 ## 13. Duplicates
 
 - An exact duplicate is the same grid hash. The hash ignores names, ownership and position: copies that differ only in those count as exact duplicates.
-- A near-duplicate is considered only among similarly named blueprints; unrelated names are never compared. Names are similar after stripping V2-style versions, dates, "copy", and `_1` / `_2` / `_1_1` suffixes. Among those, block count within 10 % is the secondary filter.
+- A near-duplicate is two different grids that share EntityIds, whatever the blueprints are called: any shared grid EntityId, or at least 30 % of the smaller blueprint's block EntityIds (and at least 3), and only when the smaller blueprint has at least 50 % of the larger one's blocks (half-size cut). The old rule (similar names after stripping versions, dates, "copy", `_1` / `_2`) only groups blueprints into a family now; `bpo dupes --compare-old` compares the two.
+- **Subgrid parts (v12).** A blueprint whose grids are a subset of another blueprint's grids (or, when the other one has more grids and at least 1.1 times the blocks, at least 80 % of its block ids are in the other one) is a **part** of the fuller blueprint, not a duplicate. Example: "Turret 4 railgun hinge part" is only the top subgrid of "Turret 4 railgun" (1 of 3 grids). The fuller blueprint is always kept, even if it is older; the part is marked **Part of X** in its own colour, Why "only the subgrid(s) of X (n of m grids)", and is never selected by "Select all duplicates". If a duplicate group's baseline would be a part, the baseline moves to the full blueprint. `bpo dupes --parts` lists every part with its full blueprint.
 
+- **"Docked in X" (v12b).** A part inside a bigger build of a different family (own family and grid-identity family both differ) is **Docked in X**: listed in its own family, never offered for deletion, never auto-selected. A same-family part stays **Part of X**. The full blueprint must be listed alongside (companion "full" row). The selftest sandbox has `DockTest\Big base carrier` and `DockTest\Tiny miner` (Tiny miner = DOCK, Big base carrier listed alongside) and checks the `dupes --parts` counts. On the real library (1422 blueprints): 25 part links, 21 blueprints, 4 "Part of", 17 "Docked in".
+- **Filters (v12b).** Unit tests cover the Duplicates filters (type, matched by, selected only, folder, label text), History (action mapping, date range, no longer exists) and the Projections buckets. The GUI-shot pass checks the Filters button after the search box, the removable labels, filters combined with search, the drop-downs, the Abort button mid-batch, the end summary after Abort, and the Cancel buttons of choice dialogs (shots 88–101). Test-only environment variables for the GUI-shot pass: `BPO_NO_PROMPT=1` (set by the selftest; also skips the delete confirmation and shows the batch summary modeless) and `BPO_BATCH_DELAY_MS` (slows each batch item, at most 10000 ms, so the Abort button can be caught mid-batch).
 ## 14. Workshop preparation
 
 Workshop preparation writes thumbnails, version stamps and a ready folder. It does not upload to Steam.

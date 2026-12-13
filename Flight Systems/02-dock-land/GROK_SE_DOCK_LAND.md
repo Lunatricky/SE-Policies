@@ -1,6 +1,6 @@
 # Grok build — Land command enters dock mode
 
-Read `GROK_SE_BUILD.md` first. This file is scope only.
+Read `MD files/Scripts/GROK_SE_BUILD.md` first. This file is scope only.
 
 **Branch: `dock-land`**, cut from `dock-command`.  
 On first edit: `git branch --show-current`. If it is `dock-command`, `git checkout -b dock-land` and continue. If it is already `dock-land`, continue. Any other name: stop and ask. If `GearOnGround` is missing, stop and ask.

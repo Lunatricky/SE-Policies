@@ -97,7 +97,7 @@ Most reverts were a new mode, a new store, or a new screen built before the last
 ## 8. File layout
 
 - Working orders: `MD files/<ScriptName>/NN-task-name/`
-- Shared / cross-cutting: `MD files/Shared/`
+- Common to scripts and the app (git, task vs policy): `MD files/Shared/`. Script policy: `MD files/Scripts/`. App policy and docs: `MD files/BlueprintOrganizer/`.
 - Code: all in `Lunatricky/FlightSystems` repo. Each script is its own MDK project / script build.
 
 ---

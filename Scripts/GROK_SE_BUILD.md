@@ -1,6 +1,6 @@
 # Grok / Hermes — Space Engineers MDK build policy
 
-Use this on **every** Lunatricky ingame script (Flight Systems, Railgun-GAU, DockPad, next one).
+Use this on **every** Lunatricky ingame script (Flight Systems, Railgun-GAU, DockPad, next one). It is for scripts only: the SE Blueprint Organizer app has its own policy (`MD files/BlueprintOrganizer/APP_BUILD.md`), and the git and task-vs-policy rules both share are in `MD files/Shared/COMMON_RULES.md`.
 
 Script-specific prompts add goals; they do not override this file.
 
@@ -126,37 +126,21 @@ No shared Command/CommandParam kit across scripts until a third script is copy-p
 
 ---
 
-## 8. Git / agent hygiene
+## 8. Git / agent hygiene (scripts)
 
-- Work on the branch named in the task prompt. Do not commit on `master` unless asked.
+The common git rules (work on the named branch, no master, the cheap branch check, small diffs, no sibling repos or deploy copies) are in `MD files/Shared/COMMON_RULES.md` section 1. Script additions:
+
 - The commit subject starts with the group number and the file number, then the title. A task in `08-menu-lists/03-fixed-row-size.md` is `08/03 Cap the row count and keep the old text scale`. A correction is `06/02.1 Confirm or cancel color changes`. The words after the number in the filename stay out of the subject. A task line that says the subject is the title, not the filename, still gets this prefix.
-- Do not edit sibling repos or `$(APPDATA)/.../script.cs` deploy copies unless that is the compile output.
-- Small diffs. Do not mix a folder split with a flight-law or fire-timing change.
+- Do not mix a folder split with a flight-law or fire-timing change.
+- Do not edit `$(APPDATA)/.../script.cs` deploy copies unless that is the compile output.
 - If a move breaks compile, put the type back on the existing `partial` rather than inventing a new public API.
 - After obfuscation-sensitive changes (parse, LCD labels), say so in the commit message.
-
-### Branch check (cheap)
-
-On the **first edit** of a session only (skip if the user already named/confirmed the branch this chat):
-
-```
-git branch --show-current
-git log -1 --format='%ci %s'
-```
-
-Compare that name to the task MD. If they differ, or the task names a branch you know is stale (`spritesize` vs `Menus`), **stop and ask**. One sentence: current branch + why it might be wrong.
-
-Do **not** dump every remote tip or call the GitHub API unless the user asks "which branch is newest." Do not silently switch.
 
 ---
 
 ## 9. Task prompt vs this file
 
-The task prompt wins on **scope** (which files, which behavior).
-
-This file wins on **how** (enums, INI, partials, tick cost, no kit).
-
-If those conflict, stop and ask rather than "just implementing."
+The precedence rule is in `MD files/Shared/COMMON_RULES.md` section 2. For scripts: the task prompt wins on **scope** (which files, which behavior); this file wins on **how** (enums, INI, partials, tick cost, no kit). If those conflict, stop and ask rather than "just implementing."
 
 ---
 
@@ -170,7 +154,7 @@ Inside that folder, one subfolder per group, numbered in the order the groups we
 
 - Create a folder if it is missing. Do not leave task files in a flat list next to this policy.
 - Move a finished group. Do not keep a second copy.
-- Do not move `GROK_SE_BUILD.md`. The next session still reads it from where the user pointed.
+- Do not move `GROK_SE_BUILD.md` out of `MD files/Scripts/`. The next session still reads it from where the user pointed.
 - A Hermes prompt that already ran sits in the project folder, not inside a numbered group.
 - Do not rename a task file while filing it. The group folder carries the order.
 - Before creating a group folder, list `MD files/<project>/`. The new folder's number is one higher than the highest `NN-` folder already there. Do not pick it from memory, from the last file inside the current group, or from a task number such as `04-settings-menu.md`. A file number and a folder number are different sequences. If that folder number already exists, use the next free one. Two group folders never share a number.
@@ -258,7 +242,4 @@ Grid-local and world vectors do not mix. The math still compiles, looks right on
 
 ## 16. Recipe stays current
 
-- A script project may keep a `recipe.json` next to its project manifest (named `blueprint-organizer.json`; until the app switches the file is still `setest.json`). The recipe is optional: if it is missing, recipe-only steps are skipped without an error (`Shared/TESTING.md` section 9). When the file exists, it lists what the script needs on the grid as Minimal, Full and named setups. Each item is required (the script or the feature fails without it) or optional (feature-specific), with a short why-note naming the code that decides it. Every tag item has a `tagIn` field for where the script actually reads the tag: `name`, `customData` or `either` (the three the call listed). The implemented field also has `both`, plus `tagPrefer` and `cdMatch` — see `Shared/RECIPES.md`.
-- When a `recipe.json` exists, a commit that changes what the grid needs (a block lookup, a name or tag match or where the tag is read, a block group, a Custom Data section or key or its default, an IGC tag or argument, an LCD or cockpit surface, or a projection requirement) updates it in the same commit. A new or changed Custom Data section also updates the `customData` list in the project manifest. A group recipe is updated when a member's IGC or argument contract changes.
-- Validate with Static check (`setest check-setup`) before the commit when a recipe exists. The commit's `Tests:` line ends with `recipe updated` or `recipe N/A`, and the review checklist asks it.
-- Recipes exist for FS, MG, MS and TC, plus the MSL group recipe file. Details and item format: `Shared/RECIPES.md`. How SE Blueprint Organizer uses them: `Shared/TESTING.md` sections 9–11.
+Moved to `MD files/BlueprintOrganizer/RECIPES.md` section 8 (a commit that changes what the grid needs updates the recipe in the same commit).

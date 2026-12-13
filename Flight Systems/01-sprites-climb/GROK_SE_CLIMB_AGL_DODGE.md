@@ -1,6 +1,6 @@
 # Grok build — climb loses altitude: max up, cut forward, keep pitch
 
-Read `GROK_SE_BUILD.md` first. This file is **scope** only.
+Read `MD files/Scripts/GROK_SE_BUILD.md` first. This file is **scope** only.
 
 **Branch: `multiSpritesWideLcd`** on `Lunatricky/FlightSystems`.  
 On first edit: `git branch --show-current`. If it is not that name, stop and ask.

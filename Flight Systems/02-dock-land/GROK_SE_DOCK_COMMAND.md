@@ -1,6 +1,6 @@
 # Grok build — dock command, warning, latch
 
-Read `GROK_SE_BUILD.md` first. This file is scope only.
+Read `MD files/Scripts/GROK_SE_BUILD.md` first. This file is scope only.
 
 **Branch: `dock-command`**, cut from `dock-connector-tags`.  
 On first edit: `git branch --show-current`. If it is `dock-connector-tags`, `git checkout -b dock-command` and continue. If it is already `dock-command`, continue. Any other name: stop and ask. If the connector safe check from the previous task is missing, stop and ask.

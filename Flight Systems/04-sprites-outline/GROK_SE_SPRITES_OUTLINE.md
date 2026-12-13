@@ -1,6 +1,6 @@
 # Grok build — LCD sprite outline + layout
 
-Read `GROK_SE_BUILD.md` first. This file is scope only.
+Read `MD files/Scripts/GROK_SE_BUILD.md` first. This file is scope only.
 
 **Branch:** TBD (cut from current `dock-land` or `master` tip once confirmed).  
 On first edit: `git branch --show-current`. If it is not the expected branch, stop and ask.

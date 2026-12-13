@@ -2,7 +2,7 @@
 
 Feature: when Flight Systems is docked, the connector it is docked to is saved as a GPS point in the PB's Custom Data.
 
-Spec format and the check lines are described in `Shared/TESTING.md` (section 6). Code read on branch `size-cleanup-dock-gps` (commit 41af58e, feature commit eb4833b "Save docked static connector as GPS").
+Spec format and the check lines are described in `BlueprintOrganizer/TESTING.md` (section 6). Code read on branch `size-cleanup-dock-gps` (commit 41af58e, feature commit eb4833b "Save docked static connector as GPS").
 
 ## What the code does (confirmed in the source)
 

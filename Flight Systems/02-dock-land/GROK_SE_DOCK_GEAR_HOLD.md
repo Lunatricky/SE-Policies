@@ -1,13 +1,13 @@
 # Grok build — gear dock waits 5 seconds
 
-Read `GROK_SE_BUILD.md` first. This file is scope only.
+Read `MD files/Scripts/GROK_SE_BUILD.md` first. This file is scope only.
 
 **Branch: `dock-gear-hold`**, cut from `dock-land`.  
 On first edit: `git branch --show-current`. If it is `dock-land`, `git checkout -b dock-gear-hold` and continue. If it is already `dock-gear-hold`, continue. Any other name: stop and ask. If `GearOnGround` is missing, stop and ask.
 
 Work only under `Flight Systems/`. This replaces the 2 m gear test and adds the automatic gear path on the 50-tick check. Do not change connector tags, the `dock` command, or the Land immediate-dock call.
 
-This is the last task in the dock group. After it is applied, file that group as `GROK_SE_BUILD.md` section 10 says.
+This is the last task in the dock group. After it is applied, file that group as `MD files/Scripts/GROK_SE_BUILD.md` section 10 says.
 
 ---
 

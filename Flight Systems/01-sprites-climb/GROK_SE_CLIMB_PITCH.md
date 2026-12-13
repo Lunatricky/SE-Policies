@@ -1,6 +1,6 @@
 # Flight Systems — climb pitch and can't-clear landing (settled Dec 2026)
 
-Read `GROK_SE_BUILD.md` first. This file records a settled rule, not a task.
+Read `MD files/Scripts/GROK_SE_BUILD.md` first. This file records a settled rule, not a task.
 
 It replaces the pitch law in `GROK_SE_ORBIT_CLEARANCE.md`, `GROK_SE_CLIMB_AGL_DODGE.md` and `GROK_SE_FORWARD_RAY.md`. Those files call it `GetMaxPitchAngle` plus reserves and a 35° cap. That code is gone. Everything else in them stands (`Step.Lift`, `climbBoost`, the forward ray).
 

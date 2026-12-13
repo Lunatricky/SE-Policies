@@ -7,7 +7,7 @@ Research existing Flight Systems work and public Space Engineers flight/autopilo
 
 ## Project context
 - All scripts live in the Lunatricky/FlightSystems repo as separate MDK projects.
-- Global rules (see also MD files/Shared/00-guidelines.md and GROK_SE_BUILD.md):
+- Global rules (see also MD files/Scripts/00-guidelines.md and MD files/Scripts/GROK_SE_BUILD.md):
   - C# 6 only. No System.Globalization. Use TryParse.
   - Enums survive minify. No enum.ToString() or Enum.Parse on player/LCD/argument text. Use explicit label maps.
   - No LINQ on tick. Reuse List fields. GridTerminalSystem scans rare (constructor, N ticks, or refresh).

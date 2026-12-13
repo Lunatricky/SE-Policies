@@ -1,6 +1,6 @@
 # Grok build — Flight Systems LCD sprite columns
 
-Read `GROK_SE_BUILD.md` first. This file is **scope** only.
+Read `MD files/Scripts/GROK_SE_BUILD.md` first. This file is **scope** only.
 
 **Branch: `multiSpritesWideLcd`** on `Lunatricky/FlightSystems`.  
 Create it from **`MenusBackup`** if it does not exist yet (that is the tree in use). Do **not** use `spritesize` or an older `Menus` tip.

@@ -20,7 +20,7 @@ A lightweight group manifest (in `settings.json`, a `groups.json`, or a folder o
 
 - Each member stays a normal project with its own `setest.json` and short `code`.
 - UI shows both individual projects and groups.
-- Group push deploys every member’s current script into the matching tagged programmable blocks in the blueprint.
+- Group push deploys every memberï¿½s current script into the matching tagged programmable blocks in the blueprint.
 - Watcher monitors all members of an open group and pushes the whole group on any change.
 - Later test definitions (Check/Unit/History) can live at the group level.
 
@@ -51,12 +51,12 @@ Do not rely only on the blueprint folder name for identity, family, or tags. Put
 - `scripts` lists the project codes that belong in it.
 - `canonical` / keep marks the version to retain.
 - `tags` are free-form for filtering.
-- Written on “Make test copy” or first push; ignored by the game.
+- Written on ï¿½Make test copyï¿½ or first push; ignored by the game.
 
 ### App operations on the sidecar
 - Create automatically on copy/push (pre-filled from the selected group or codes).
 - Edit in the UI (family, tags as chips, scripts as multi-select of open projects, canonical checkbox, notes).
-- Bulk updates across a family (“add tag ‘verified’”, “set this one canonical and clear the others”).
+- Bulk updates across a family (ï¿½add tag ï¿½verifiedï¿½ï¿½, ï¿½set this one canonical and clear the othersï¿½).
 - Safe write-back: only the sidecar is rewritten; previous version backed up in the existing `_setest-backup` folder.
 - Indexer reads the sidecar when present and falls back to name-based heuristics when it is missing.
 
@@ -66,7 +66,7 @@ Use the existing blueprint index plus the sidecar to manage older copies.
 
 - Group blueprints into families (by sidecar `family`, or by stripping common suffixes from names when no sidecar exists).
 - Show versions sorted by date/size with a clear canonical marker.
-- Actions: “Keep newest”, “Keep selected”, “Delete older than…”, “Show only kept”.
+- Actions: ï¿½Keep newestï¿½, ï¿½Keep selectedï¿½, ï¿½Delete older thanï¿½ï¿½, ï¿½Show only keptï¿½.
 - All destructive actions go through the existing backup folder.
 - Optional: auto-suggest cleanup when a family exceeds N copies or a certain age.
 
@@ -75,7 +75,7 @@ Use the existing blueprint index plus the sidecar to manage older copies.
 Each script (or group) can ship a recipe that describes the minimum blocks, groups, and Custom Data needed for a working test, plus optional more advanced setups. The app reads the recipe and can apply it to a blueprint.
 
 ### Recipe location
-- Next to the script’s `setest.json`, e.g. `setups/` folder or a `recipes.json`.
+- Next to the scriptï¿½s `setest.json`, e.g. `setups/` folder or a `recipes.json`.
 - Or a single `recipe.json` per project with named setups.
 
 ### Example recipe structure
@@ -104,9 +104,9 @@ Each script (or group) can ship a recipe that describes the minimum blocks, grou
 ```
 
 ### What the app does with a recipe
-- On “Make test copy” or a new “Apply setup” / “Check setup” action, offer the available recipes (bare / advanced / custom).
-- Scan the blueprint’s grids for every required block, group, and tag listed in the recipe.
-- **Warn clearly about anything missing** (e.g. “Missing: Camera in group ‘Fire Control’”, “No PB tagged [MG]”, “Group ‘Missile 1’ not found”). Distinguish required (bare) vs optional/recommended (advanced).
+- On ï¿½Make test copyï¿½ or a new ï¿½Apply setupï¿½ / ï¿½Check setupï¿½ action, offer the available recipes (bare / advanced / custom).
+- Scan the blueprintï¿½s grids for every required block, group, and tag listed in the recipe.
+- **Warn clearly about anything missing** (e.g. ï¿½Missing: Camera in group ï¿½Fire Controlï¿½ï¿½, ï¿½No PB tagged [MG]ï¿½, ï¿½Group ï¿½Missile 1ï¿½ not foundï¿½). Distinguish required (bare) vs optional/recommended (advanced).
 - Still allow the rest of the setup to be applied (Custom Data, tags, sidecar) even when blocks are missing, so the user can finish the grid in-game and re-check.
 - Write the suggested Custom Data into the correct programmable blocks.
 - Tag the PBs with the correct `pbTag`s.
@@ -115,7 +115,7 @@ Each script (or group) can ship a recipe that describes the minimum blocks, grou
 - Optional later: attempt to create missing blocks/groups where the blueprint format allows it.
 
 ### Practical limits
-- The app cannot freely create arbitrary blocks inside an existing blueprint’s `bp.sbc` without careful XML work (or by starting from a template blueprint).
+- The app cannot freely create arbitrary blocks inside an existing blueprintï¿½s `bp.sbc` without careful XML work (or by starting from a template blueprint).
 - First version focuses on **verification and warnings** for missing blocks/groups/tags, plus writing Custom Data, tags, and the sidecar.
 - Later version can attempt deeper structural updates (adding blocks) if desired.
 
@@ -123,16 +123,16 @@ Each script (or group) can ship a recipe that describes the minimum blocks, grou
 
 1. Sidecar file (`setest.json` inside blueprint) with family, scripts, tags, canonical, notes.
 2. Read/write/edit the sidecar in the UI.
-3. Family view in the blueprint picker + “keep this / delete older”.
+3. Family view in the blueprint picker + ï¿½keep this / delete olderï¿½.
 4. Group definition that lists member codes.
 5. Group-aware push and watcher.
-6. Recipe file per script/group + “Apply setup” / “Check setup” that warns about missing blocks, writes Custom Data, tags, and sidecar (structural block creation as a later step).
+6. Recipe file per script/group + ï¿½Apply setupï¿½ / ï¿½Check setupï¿½ that warns about missing blocks, writes Custom Data, tags, and sidecar (structural block creation as a later step).
 
 ## 6. Open questions
 
-- Prefer groups defined in a central `groups.json` or as optional fields inside each project’s `setest.json`?
-- Should recipes live in the script repo (so they travel with the code) or in SETest’s own data?
-- How aggressive should “Apply setup” be on the first version (metadata + Custom Data only, vs. attempting to add blocks)?
+- Prefer groups defined in a central `groups.json` or as optional fields inside each projectï¿½s `setest.json`?
+- Should recipes live in the script repo (so they travel with the code) or in SETestï¿½s own data?
+- How aggressive should ï¿½Apply setupï¿½ be on the first version (metadata + Custom Data only, vs. attempting to add blocks)?
 - Any other fields that should be in the blueprint sidecar from day one?
 
 ---
@@ -149,7 +149,7 @@ Testing is a secondary, filtered view over the same blueprint library.
 - Source of truth for family, tags, scripts, canonical flag, notes, version stamp.
 - Travels with the folder on any move/copy.
 - `source` stores the source blueprint's folder path relative to `local` (e.g. `Missiles/TEST-MSL-Salvo`), not just its name, so moving or nesting folders that leaves two blueprints with the same name does not break the reference. When the app moves or renames a blueprint folder, it updates any `source` paths that point at it.
-- Tags are exact project codes (`MS`, `MSL`, `FS`, …).
+- Tags are exact project codes (`MS`, `MSL`, `FS`, ï¿½).
 - A blueprint may have multiple tags and therefore appears for several scripts/groups.
 - User can add/remove tags freely in the UI.
 
@@ -161,25 +161,25 @@ No dedicated Test folder, no forced naming.
 
 When a tagged blueprint is selected the user chooses one of three separate actions:
 
-- **Update scripts** — push the current local script builds into the matching programmable blocks (preserve Custom Data).
+- **Update scripts** ï¿½ push the current local script builds into the matching programmable blocks (preserve Custom Data).
   - Optional: clear the script's own Custom Data sections (owned sections only) before writing.
   - Optional: full Custom Data wipe (explicit opt-in, backed up first).
   - Before writing, saves every existing Custom Data section the script owns (per the ownership list in its `setest.json`), then writes the new implementation.
   - Custom Data merge for owned keys: a key that did not exist before gets the INI default; a key that already exists keeps the player's value, even if it differs from the default. Only missing keys are filled.
   - Key order: owned keys keep the order they had in the previous version of the script's section when it exists; new keys are appended at the end. For human readability only, not a functional requirement.
   - Restores automatically if its post-push checks fail: the saved owned Custom Data sections are the restore source for Custom Data, alongside the blueprint backup for everything else. Backup restore lives only here, not in Verify / Static test.
-- **Apply recipe** — write a setup from the script’s recipe; report missing blocks/groups.
+- **Apply recipe** ï¿½ write a setup from the scriptï¿½s recipe; report missing blocks/groups.
   - **Minimal**: the minimum required items for the script to run.
   - **Full**: everything needed for all features to work.
   - **Named setups** (e.g. Docking): Minimal plus the extra optional items for one feature.
-- **Test (static)** — pre-run smoke-test only:
+- **Test (static)** ï¿½ pre-run smoke-test only:
   - Tagged PBs contain a script
   - Required groups exist
   - Missing blocks reported against the recipe
   - Optional INI validation: on a fresh script install, the INI's default values appear in Custom Data. If Custom Data already existed from a prior install, the player's existing values win and may differ from the defaults; those are not flagged as errors.  
   No game launch.
 
-- **Runtime Test** — separate post-run / file-based action that preserves the current SETest validations:
+- **Runtime Test** ï¿½ separate post-run / file-based action that preserves the current SETest validations:
   - Post-push stamp, script content, and tag checks (report only; never restores a backup)
   - Recipe-driven setup compliance (required blocks, groups, Custom Data sections)
   - Custom Data sections that belong to another script are flagged as problems for manual review; never auto-wiped or cleared (each script only clears its own owned sections)
@@ -260,4 +260,6 @@ Decided by Daniel on a call. Supersedes the "Runtime Test" / "Verify" wording ab
 - **Recipe file is optional** (decided by Daniel, 2026-12-07): if a script has a recipe.json (Minimal / Full / named setups) it is used; if not, that is fine and every step that needs it is skipped (recipe checks, Apply recipe, setup selection) without an error. Pushing scripts, INI defaults and the Static file checks still run.
 - **Bulk Update scripts from the script view** (decided by Daniel, 2026-12-07): selecting a script (e.g. FlightSystems) lists every blueprint carrying its exact project code, with an Update all action. A checkbox per grid, all ticked by default, lets the user exclude any. Each grid is processed independently: its own .history snapshot, its own Custom Data merge, recipe steps skipped where it has no recipe.json, and a per-grid result summary.
 - **Project manifest is named blueprint-organizer.json** (decided by Daniel, 2026-12-07): replaces setest.json; sbp.json rejected. The blueprint sidecar stays setest-bp.json.
-- The rest of the docs (TESTING.md, RECIPES.md, GROK_SE_BUILD.md section 16) still use the old Verify wording and will be updated in a later pass.
+- **v1 build choices approved** (Daniel, 2026-12-07): the grid hash covers structure and paint only (block type, subtype, position, orientation, colour, skin, grid size, projections included) and ignores names, owners, ids, programs and Custom Data; moving a blueprint or editing its sidecar takes no snapshot; INI defaults come from the recipe, so grids without a recipe.json skip the INI check; foreign Custom Data is flagged only on the script's own PB.
+- **Deferred until Daniel has tested v1**: choosing untagged PBs in the window, projection cleaner, blueprint comparison, thumbnails, and moving the legacy window off _setest-backup.
+- The rest of the docs (TESTING.md, RECIPES.md, RECIPES.md section 8 (formerly GROK_SE_BUILD.md section 16)) still use the old Verify wording and will be updated in a later pass.

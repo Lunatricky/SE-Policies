@@ -1,6 +1,6 @@
 # Grok build — connector dock tags and mothership
 
-Read `GROK_SE_BUILD.md` first. This file is scope only.
+Read `MD files/Scripts/GROK_SE_BUILD.md` first. This file is scope only.
 
 **Branch: `dock-connector-tags`**, cut from `dock-gear-static` after that work is on the branch.  
 On first edit: `git branch --show-current`. If it is `dock-gear-static`, `git checkout -b dock-connector-tags` and continue. If it is already `dock-connector-tags`, continue. Any other name: stop and ask. If `GearOnGround` or `FS_STATIC=1` from the previous task is missing, stop and ask.
