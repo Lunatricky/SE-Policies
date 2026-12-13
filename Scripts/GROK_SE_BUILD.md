@@ -48,6 +48,9 @@ Hot path = `Main` / `NewRun` / per-tick flight or fire.
 - No LINQ on tick (`Where`, `Select`, `ToList` on GTS results every run).
 - Reuse `List<T>` fields; `Clear()`; do not allocate a new list per tick unless the list is tiny and rare.
 - `GridTerminalSystem` scans: constructor, rare refresh, or every N ticks — not every `Update1`.
+- Cached lists and sets (static or instance) are cleared on every reload. A reload must not leave stale blocks behind, and a new cached list needs its `Clear()` in the same method that fills it.
+- Spread heavy startup (`Program()`) and reload (`GetBlocksOfType`, INI parse, subgrid scans) over several ticks with a small phase counter (0 = ready, 1..N = phase). `Main` runs one phase per tick and returns early until it is 0. A reload request only sets the counter.
+- Never auto-reload mid-maneuver. Periodic, closed-block and undock refreshes run only when the script is Idle (no active command, thrust override or menu) and not docked: skip while docked, reload once after undock. The one exception is the active controller being destroyed, which reloads at once.
 - One LCD line is one `string.Format`, or one interpolation. Do not split it into a chain of `Append` calls and a helper that only writes one number. `Append` and `Math.Round` are framework names. Minify does not shorten them. A helper such as `AppendWhole` costs a call per number and its name is still in the block. Write the line once: `line.Append(string.Format("L {0:0}  Lat {1:0}  V {2:0}", forward, right, up));` `{0:0}` is a whole number. `{0:F1}` is one decimal. Use the one the screen asked for.
 - Keep `StringBuilder` for a screen made of several finished lines. Add each finished line once.
 - Do not add a helper unless its body is large and the minified name is shorter than repeating that body.
