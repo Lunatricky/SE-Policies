@@ -70,3 +70,14 @@ No `enum.ToString()` on the sprite text. Connectors and landing gear stay powere
 - `dock confirm` docks, and the 50-tick check does not kick it back out.
 - `dock` while docked turns blocks back on and a still-safe connector does not immediately dock again.
 - MDK compiles. C# 6 only.
+
+---
+
+## Later change (2026-12-14): `dock` is a real toggle
+
+This file is the original scope. The current behavior:
+
+- `dock` outside dock mode connects every Connectable dock trigger connector and locks every ReadyToLock tagged dock gear first. If something holds, it enters dock mode without the latch (a hand disconnect still exits through the auto check). The battery routine waits until the connector status is real: ChargeBatteries for a connected connector, GearDockBatteries for gears only. If nothing could connect or lock, the warning, `dock confirm` and triple-press path above still apply.
+- `dock` in dock mode runs the undock routine, then on the next tick disconnects the tagged dock connectors and unlocks the tagged dock gears. Never untagged blocks. Unlocked gears get Autolock off until clear of the ground.
+- Before undocking it checks the main batteries (backup excluded) and hydrogen against `Minimum accepted fuel`, the Low Fuel Auto Land threshold. Below it, the same warning screen shows "Low power" / "Low fuel" and needs `dock confirm` (or `dock cancel`).
+- Ini toggle `Backup Battery=true` (Toggles). False means no backup battery.

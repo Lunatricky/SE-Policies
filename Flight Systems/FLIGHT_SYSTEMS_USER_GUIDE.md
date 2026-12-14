@@ -41,7 +41,7 @@ It also draws status on LCDs / cockpit screens and has an in-cockpit settings me
 | Ignore | `[FS_ignore]` | Blocks the script should skip |
 | Override Blocks | `[FS_override]` | Extra blocks to enable/disable with the ship |
 | Ray Camera | `[FS_RAY]` | Camera used for forward terrain ray |
-| Backup battery | `[FS_backup]` | Battery kept in auto / recharge as needed |
+| Backup battery | `[FS_backup]` | (Turn the feature off with the `Backup Battery=false` toggle.) Battery kept in auto / recharge as needed; turned off while docked by gear only (no connected connector) so it stays as a reserve, and turned back on when undocked or connected |
 | Dock Port | `[FS_dock]` | Connector used when this ship is a mothership |
 | Dock Group | `Flight Systems` | Group name for dock-related blocks |
 
@@ -51,6 +51,7 @@ Put the tag in the block’s **Custom Name** or **Custom Data**.
 
 - Tag panels with `[FS_LCD1]`, `[FS_LCD2]`, or `[FS_LCD_SETTINGS]`.
 - Cockpit screens can be included with the cockpit tag; the script paints all surfaces on tagged providers.
+- **Choosing screens in the menu** (Screens page): pick LCD 1, LCD 2 or Menu, then a surface. A text panel gets the matching LCD tag. A cockpit gets the cockpit tag (`[FS_COCKPIT]`) and the surface index in its Custom Data. The name is written only when the tag is missing, and the menu stays open and keeps drawing on your seat. While you browse, the selected surface shows "Press space to select this screen". When you move on, go Back, pick, or close the menu, that surface gets its previous content back (or an empty frame if it was a script surface).
 - Colors come from the **Screen Colors** section of the PB Custom Data (or the settings menu).
 
 ---
@@ -72,9 +73,9 @@ Send text to the programmable block (toolbar, chat, or Run).
 | `abort` | Stop the current flight mode |
 | `idle` | Same idea — return to idle |
 | `reload` | Rebuild the grid context (blocks, thrusters, LCDs) |
-| `dock` | Arm the dock-warning screen (see Dock below) |
-| `dock confirm` | Confirm and enter dock mode |
-| `dock cancel` | Cancel the dock warning |
+| `dock` | Dock / undock toggle (see Dock mode below): connects and locks the tagged dock blocks, or undocks and releases them |
+| `dock confirm` | Confirm a dock or low power/fuel undock warning |
+| `dock cancel` | Cancel the warning |
 | `settings` | Open / close the settings menu (needs a cockpit or already docked) |
 
 Most flight commands toggle. Sending the same command again while that mode is on aborts it.
@@ -141,14 +142,20 @@ Dock mode turns thrusters / gyros / antennas off (or limited), stockpiles tanks,
 If **Dock Mode** is enabled in settings and a connector is safely connected (two consecutive safe checks), the script enters dock mode.  
 A magnetic plate near the ground is treated as a tug, not a dock.
 
-### Manual
+### Manual (`dock` toggles)
 
-1. Run `dock`.  
-2. A warning screen appears on the LCDs.  
-3. With more than one cockpit, use **W/S** to highlight Yes / No and **Space** to confirm, or run `dock confirm`.  
-4. **Q** or `dock cancel` aborts.  
-5. Triple-`dock` within a short window also enters immediately.  
-6. Running `dock` while already docked exits dock mode.
+**Not in dock mode:**
+
+1. Run `dock`. The script connects every dock trigger connector that is Connectable and locks every tagged dock gear that is ready to lock (the Dock trigger group, or the trigger tag line).  
+2. If something connected or locked, dock mode starts after a few ticks, once the connector status is real. Connected connector: batteries charge. Gear lock only: the backup battery is turned off as a reserve.  
+3. If nothing could connect or lock, the old behavior applies. A warning screen appears on the LCDs. With more than one cockpit, use **W/S** to highlight Confirm / Cancel and **Space**, or run `dock confirm`. **Q** or `dock cancel` aborts. Triple-`dock` within a short window also enters immediately.  
+4. A dock entered this way is not latched. If you disconnect by hand, the normal auto-detect leaves dock mode.
+
+**In dock mode:**
+
+1. Run `dock`. If main battery power or hydrogen is below **Minimum accepted fuel** (the same Params value Low Fuel Auto Land uses, 20 % by default; the backup battery is not counted), the LCDs show UNDOCK WARNING with "Low power", "Low fuel" or "Low power and fuel". Run `dock confirm` to undock anyway, or `dock cancel`.  
+2. The undock routine runs first: thrusters, gyros and dampeners on, tanks off stockpile, main batteries Auto, backup battery on and Recharge.  
+3. On the next tick the script disconnects the tagged dock connectors and unlocks the tagged dock gears. Untagged blocks are never released. Dock gears are unlocked with Autolock off so they do not grab again, and Autolock is turned back on once the gears are clear of the ground.
 
 Leaving dock sets a short suppress so it does not immediately re-enter from the same connector.
 
@@ -216,6 +223,7 @@ The script rewrites the PB Custom Data as an INI. Main sections:
 - Rename Subgrids
 - Change Screen Colors
 - Keep LCD Transparency
+- Backup Battery (default true). When false there is no backup battery: nothing is picked or renamed, every battery is a main, and the backup routines are skipped. With no backup, docking on a connector does not force the main batteries to Recharge.
 
 ### Names & Tags
 
