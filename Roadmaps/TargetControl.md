@@ -24,6 +24,9 @@ Reply by section and number. Shared tests and housekeeping are in `Shared.md`.
 5. **Hit tally.** See `Shared.md` B.3. Fire or salvo, get a fuse hit, and check that Hits goes up once per missile and survives a recompile (it is stored in Storage).
    > Reply:
 
+6. **Designator camera (`designate`, fire and forget).** Name a camera `[TC_cam]` (setting `DesignatorTag` in the PB Custom Data); the script turns its raycast on so charge builds. Run `designate` from the toolbar or pick the **Designate** row in the menu (A/D sets the count, shared with the target Fire count). One raycast at `ScanRange`: an enemy grid fires at the hit point, fixed at that moment; a friendly grid shows a warning and does not fire; a neutral grid, the ground, an asteroid or no hit fires along the camera's forward direction. Not enough raycast charge shows "charging Ns" and does not fire. Missiles keep their normal launch clear (detach, then `BoostTime` 3 s straight out, arming only past `ArmDistance` 150 m) before turning to the point or direction. In direction mode they fly the line to `MaxRange` and switch to their AI seeker if it locks an enemy grid. The mother needs the new MotherShip build and each missile PB the new MissileGuidance build. Suggested checks: designate an enemy grid (the target also shows on the list as scan); designate empty space and watch the missiles turn onto the line only after boost; put an enemy near that line and see them lock; designate a friendly grid (no launch); designate twice quickly (charging message); `designate` with no `[TC_cam]` camera.
+   > Reply:
+
 ## C. To discuss / decide
 
 1. **Extra target info, still not built.** You asked me to suggest useful things for the companion script. These four are still waiting for you to pick any, all, or none:
