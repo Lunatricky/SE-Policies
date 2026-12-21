@@ -6,11 +6,19 @@
 
 ---
 
-## Completed Baseline (Phases 1–3 — Ready for In-Game Testing)
+## Completed Roadmap (All Phases 1–6 Complete — Ready for In-Game Testing)
 
 - **Phase 1 (`7f68e1b`):** Persistent 3D color-coded trails, velocity vectors, 2D HUD telemetry tags, offline SP slow-motion (`1.0x`–`0.1x`, Pause, `+1` tick step), settings UI & XML persistence.
 - **Phase 2 (`4851b6e`):** War Thunder DX11 Sensor View shader pass (muted purplish-slate world + glowing team-colored grid highlights, terrain occlusion + `Ctrl+Alt+X` X-Ray toggle) and B1 custom missile impact detection (destruction, sudden deceleration `>= 35 m/s` from `> 40 m/s`, or `>= 2` block loss while moving `> 15 m/s`).
 - **Phase 3 (`626da63`):** Torch server companion (`SensorViewServer`) streaming server-truth tracks (15 Hz, up to 15 km) and impact events over channel `49271`, installed on both Pulsar client and Torch server on Mainframe.
+- **Phase 5A-Live (`f2be677`, `2c7f767`):** Live block-accurate 3D grid silhouettes via `VRage.Render11` + `SensorMesh.hlsl` (with large-grid 65,536-actor traversal fix, LOD0 merged-mesh fallback, occlusion + X-Ray, and OBB fallback) — tested & verified in-game.
+- **Phase 5B (`a787ab7`, on `main` for Pulsar testing):** Event-driven post-hit block damage & destruction heatmap (`DamageHeatmapManager.cs`, instanced `SensorHeatmap.hlsl`, `Ctrl+Alt+H` toggle, yellow/orange/red penetration overlay).
+- **Phase 4A (`102df99`, merged onto `main` from staged `a10dc7c`):** Binary `.svreplay` format (now v2: adds `PhaseChange` events carrying Phase 6B `PhaseRgba` and `BallisticImpact` events; v1 files still readable), greedy-merged outer-hull proxy mesh snapshots, client SP background recorder (`Ctrl+Alt+R`, Auto-Record / Proxy Meshes checkboxes + Replay Rate slider in Settings, top-left `REC mm:ss` badge), and round-trip test `Tests/ReplayRoundTrip` (`dotnet run -c Release` -> PASS).
+- **Phase 4B (`5b262aa`, on `main`):** Client replay playback engine (`ReplayPlaybackSession`, `ReplayPlaybackManager`) with zero Havok mutation, O(log N) forward/backward scrubbing, speed presets (`0.05x–4.0x`), frame stepping, reverse playback, dual-run compare (`StartTime` / `FirstImpact` alignment), delta-follow spectator camera, 3D ghost renderer (`ReplayRenderer`: proxy hull meshes, accumulated block damage, reconstructed trails, velocity vectors, impact & ballistic-impact markers), compact bottom-center timeline scrubber HUD with impact ticks (`ReplayHudRenderer`), and `ReplayBrowserScreen` (`Ctrl+Alt+L` or Settings -> `Replays...`). Extended `Tests/ReplayRoundTrip` passes all round-trip, forward/backward scrub, and dual-run alignment checks.
+- **Phase 4C (`266be48`, on `main`):** Torch server background `.svreplay` recorder (`ServerReplayRecorder.cs`, linked directly to `ReplayFormat.cs`/`ReplayWriter.cs` with zero duplication, buffered async I/O, server-truth positions & B1/missile impacts, safe finalization on stop/unload/dispose, `AutoRecordReplays`/`ReplayRecordRateHz`/`ReplayStoragePath` in `ServerConfig.cs`, and admin commands `!svrec start [name]`, `!svrec stop`, `!svrec status`) + friends-hosted Co-op Review Timeline Sync (`CoopReplaySync.cs`, packet `0x10` on channel `49271`, state-change + ~4 Hz playback heartbeat, auto-load + missing-file HUD notice, independent 360° cameras, `SyncCoopReplayTimeline` config toggle, `ReplayBrowserScreen` toggle/status button, and `CO-OP HOST`/`CO-OP SYNC` HUD badge).
+- **Phase 6A (`1e56205`, on `main`):** 3D target-lock lines (pilot, AI Offensive/Defensive, turret & CTC with mutual `A <-> B` lock merging and midpoint HUD tags), turret/CTC aim lines with first-order predicted intercept pips, 8-rib missile seeker cones, and automatic Closest Point of Approach (CPA) surface miss-distance tracking & persistent callouts (`CPA: X.Xm @ T+X.Xs`), with 4 individual Settings toggles.
+- **Phase 6B (`d660505`, on `main`):** opt-in PB script phase protocol (`Echo("[SV:PHASE]")` / `SV_PHASE: X` in DetailedInfo, or `[SensorView] Phase=X / Color=#RRGGBB` in CustomData, polled every 10 ticks), per-segment phase-colored trails with built-in MissileGuidance/FlightSystems palette and hashed custom colors, HUD `Name [PHASE]` badge, and the *Script Phase-Colored Trails* Settings toggle.
+- **Phase 6C (`372b701`, on `main`):** throttled (6 Hz) range overlays for antennas & beacons (`MyRadioAntenna`, `MyBeacon`) with expanding/collapsing ON/OFF stealth pulse indicators, turret & CTC engagement spheres (`MyLargeTurretBase`, `IMyTurretControlBlock`, capped at 64 nearest), and exact asymmetric oriented sensor detection boxes (`MySensorBlock`), with 3 Settings toggles (`ShowAntennaRanges`, `ShowTurretRanges`, `ShowSensorZones`, all default `false`).
 
 > **Testing Gate:** Wait for Daniel's feedback from his first in-game test of Phases 1–3 before starting Phase 4 (or start Phase 4A once he gives the green light). Any fixes from that test become Phase 3.5 before Phase 4A.
 
@@ -100,6 +108,18 @@ Goal: Make Sensor View an end-to-end debugging workbench for `MissileGuidance`, 
 - **Acceptance Criteria:**
   - Toggleable per bubble type in Settings; respects occlusion/X-Ray setting; 0 errors/0 warnings build.
 
+
+### Phase 6D — Ballistic Projectile Tracking & Burst Telemetry
+- **Deliverables:**
+  - Track Space Engineers ballistic projectiles (Sandbox.Game.Weapons.MyProjectiles / MyProjectile): rifle rounds, gatling (25x184mm), autocannon, assault cannon, artillery, and railgun slugs.
+  - Render 3D tracer trails and impact markers for every tracked projectile (colored by shooter relation, respecting occlusion/X-Ray).
+  - **Smart HUD labeling:**
+    - Heavy / single-shot rounds (railgun, artillery, assault cannon) get individual HUD telemetry labels (ammo/caliber name, speed, distance).
+    - Rapid-fire bursts (gatling, autocannon, rifle) group into one cluster/burst summary label (e.g., ammo type, round count, lead speed) so bursts do not flood the HUD with overlapping text.
+    - Optional Settings toggle to show individual per-bullet labels when in slow-mo or paused.
+  - Record ballistic projectile bursts and impacts into .svreplay when replay recording is active.
+- **Acceptance Criteria:**
+  - Toggleable in Settings (with separate option for burst clustering vs per-bullet slow-mo labels); zero per-frame allocations in hot loops; 0 errors/0 warnings build.
 ---
 
 ## Execution Workflow via `grok-bridge`

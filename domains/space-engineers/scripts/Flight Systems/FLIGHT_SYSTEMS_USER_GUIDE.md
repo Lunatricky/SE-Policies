@@ -148,12 +148,12 @@ A magnetic plate near the ground is treated as a tug, not a dock.
 
 1. Run `dock`. The script connects every dock trigger connector that is Connectable and locks every tagged dock gear that is ready to lock (the Dock trigger group, or the trigger tag line).  
 2. If something connected or locked, dock mode starts after a few ticks, once the connector status is real. Connected connector: batteries charge. Gear lock only: the backup battery is turned off as a reserve.  
-3. If nothing could connect or lock, the old behavior applies. A warning screen appears on the LCDs. With more than one cockpit, use **W/S** to highlight Confirm / Cancel and **Space**, or run `dock confirm`. **Q** or `dock cancel` aborts. Triple-`dock` within a short window also enters immediately.  
+3. If nothing could connect or lock, the old behavior applies. A warning screen appears on the LCDs. With more than one cockpit, use **W/S** to highlight Confirm / Cancel and **Space**, or run `dock confirm`. **Q**, **C** or `dock cancel` aborts. Triple-`dock` within a short window also enters immediately.  
 4. A dock entered this way is not latched. If you disconnect by hand, the normal auto-detect leaves dock mode.
 
 **In dock mode:**
 
-1. Run `dock`. If main battery power or hydrogen is below **Minimum accepted fuel** (the same Params value Low Fuel Auto Land uses, 20 % by default; the backup battery is not counted), the LCDs show UNDOCK WARNING with "Low power", "Low fuel" or "Low power and fuel". Run `dock confirm` to undock anyway, or `dock cancel`.  
+1. Run `dock`. If main battery power or hydrogen is below **Minimum accepted fuel** (the same Params value Low Fuel Auto Land uses, 20 % by default; the backup battery is not counted), the LCDs show UNDOCK WARNING with "Low power", "Low fuel" or "Low power and fuel". Run `dock confirm` to undock anyway, or `dock cancel`. With more than one cockpit, the warning takes the seat keys like the dock warning: **W/S** and **Space** choose Confirm / Cancel, and **Q** or **C** cancels.  
 2. The undock routine runs first: thrusters, gyros and dampeners on, tanks off stockpile, main batteries Auto, backup battery on and Recharge.  
 3. On the next tick the script disconnects the tagged dock connectors and unlocks the tagged dock gears. Untagged blocks are never released. Dock gears are unlocked with Autolock off so they do not grab again, and Autolock is turned back on once the gears are clear of the ground.
 
@@ -170,6 +170,7 @@ The script warns if mothership is on but no dock port is assigned.
 
 Open with `settings` (needs a cockpit or the ship already docked).  
 The menu appears on screens tagged `[FS_LCD_SETTINGS]`.
+While you sit in a cockpit and use the menu, the programmable block's large screen shows the same menu and updates as you move through it. When the menu closes, that screen goes back to its normal content.
 
 ### Controls (while in a cockpit)
 
@@ -179,6 +180,7 @@ The menu appears on screens tagged `[FS_LCD_SETTINGS]`.
 | A / D | Toggle the selected option (page 2) or change a number (page 3) |
 | Q / E | Previous / next page |
 | Space | Activate the selected row (start a mode, open GPS, close) |
+| C | Leave the current page: back one level, or close the menu from the home list. C always exits any menu or input page. |
 
 ### Pages
 
@@ -247,6 +249,7 @@ Edit values in the terminal or through the settings menu. Do not put the GPS lis
 - **LCD 1** — grid name (if not a default “Grid” name), ship type, current state, mass, hydrogen, battery.
 - **LCD 2** — altitude, climb rate, stop distances, velocities, ETA / time-to-impact when relevant.
 - **Settings LCD** — the menu above, or the idle flight list when settings is closed.
+- **PB second screen** — the programmable block's second surface (the keyboard) shows only the H2 and battery bars, the same as on LCD 1. If the PB is tagged for LCD 1, LCD 2 or the menu, it shows that instead.
 - Wide panels can show more than one stack side by side. Small cockpit screens get the same content scaled down.
 
 Colors follow the Screen Colors section. Transparent LCDs (name contains “transparent” and the toggle is on) skip the solid menu fill.
