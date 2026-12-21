@@ -25,3 +25,6 @@
 - Report what was **actually run**: commands, their results, the platform, and what was clicked in the running app.
 - Say clearly what was written but not run or verified. "Implemented and unit-tested" is not the same as "works in the app".
 - List known gaps and open questions. Don't claim performance numbers you didn't measure.
+
+## Delivery & Target Repo Priority
+- When a new build or update is ready, prioritize syncing and updating the target repository folder on Mainframe (C:\Users\Morto\source\repos\<repo>) and pushing to GitHub, since apps are usually run directly from the repo folder.
