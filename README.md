@@ -24,4 +24,8 @@ Lower levels add detail and may override higher ones for their scope. Safety rul
 
 Not every project needs the same ceremony. See the **Project-Type Applicability** tables in [`policies/git-and-sessions.md`](policies/git-and-sessions.md) and [`policies/testing-and-quality.md`](policies/testing-and-quality.md) to match branching, tagging, and testing depth to the project (solo tool vs. multi-bot app vs. open-source repo vs. game mod/script).
 
+## Friend / new machine setup
+
+Setting this up for yourself or on a new computer? Start with [setup/README.md](setup/README.md); your Grok Bot follows [setup/GROK_BOT_RECIPE.md](setup/GROK_BOT_RECIPE.md) to install the rules, the `grok-bridge-cli` skill and two specialist bots.
+
 The structure can grow: add a domain or project file/folder and link it here.
