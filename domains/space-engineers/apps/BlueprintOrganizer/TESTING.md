@@ -1,6 +1,6 @@
 # Testing scripts and blueprints (SE Blueprint Organizer)
 
-SE Blueprint Organizer organizes the local blueprint library, updates scripts in those blueprints, and checks that a grid matches a script's recipe. Testing is a filtered view over the same library, not a separate set of folders or names. The current published folder is still `C:\Users\Morto\Tools\SETest` and the repo is still `source\repos\SETest` until the rename lands; the current command is still `setest`. The window title is SE Blueprint Organizer. New work goes on the `bp-organizer` branch; `legacy-test-runner` keeps the current test-only app. This file is the contract between the scripts, their blueprints and the app. It applies to every script project (FS, CS, HS, GPS, SM, RG).
+SE Blueprint Organizer organizes the local blueprint library, updates scripts in those blueprints, and checks that a grid matches a script's recipe. Testing is a filtered view over the same library, not a separate set of folders or names. The current published folder is still `C:\Users\[UserName]\Tools\SETest` and the repo is still `source\repos\SETest` until the rename lands; the current command is still `setest`. The window title is SE Blueprint Organizer. New work goes on the `bp-organizer` branch; `legacy-test-runner` keeps the current test-only app. This file is the contract between the scripts, their blueprints and the app. It applies to every script project (FS, CS, HS, GPS, SM, RG).
 
 ## 1. Blueprints and tags
 

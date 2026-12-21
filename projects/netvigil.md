@@ -3,7 +3,7 @@
 Local network, port, and process security watchdog for Windows and Linux (Go single binary: CLI + embedded local web UI).
 
 - **Repo:** `Lunatricky/netvigil`
-- **Mainframe path:** `C:\Users\Morto\source\repos\netvigil`
+- **Mainframe path:** `C:\Users\[UserName]\source\repos\netvigil`
 - **Inherits:** [`policies/`](../policies/README.md), [`domains/desktop-cli/`](../domains/desktop-cli/README.md), [`domains/backend/`](../domains/backend/README.md), [`domains/frontend/`](../domains/frontend/README.md)
 
 ## Key project conventions

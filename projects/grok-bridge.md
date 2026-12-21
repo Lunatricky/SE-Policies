@@ -3,7 +3,7 @@
 Go wrapper around the Grok Build CLI (`grok.exe`) so Daniel's bots can start, resume, and read coding sessions cleanly and safely in parallel.
 
 - **Repo:** `Lunatricky/grok-bridge`
-- **Mainframe path:** `C:\Users\Morto\source\repos\grok-bridge`
+- **Mainframe path:** `C:\Users\[UserName]\source\repos\grok-bridge`
 - **Inherits:** [`policies/`](../policies/README.md), [`domains/desktop-cli/`](../domains/desktop-cli/README.md)
 
 ## Key project conventions

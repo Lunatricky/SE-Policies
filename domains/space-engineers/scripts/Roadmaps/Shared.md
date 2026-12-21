@@ -14,7 +14,7 @@ Cross-script items for Flight Systems, MotherShip, MissileGuidance and TargetCon
    Options: 1 leave them until you work on one. 2 move them all now. I'd go with 1.
    > Reply:
 
-4. **Scratch folders from the MDK2 tests.** `C:\Users\Morto\source\repos\_mdk2-ctc-test` and `C:\Users\Morto\source\repos\_mdk2-migrate` are throwaway. The first also left `CtcTest` and `RotorPistonHinge2` in your in-game script list. A copy of the last VS 2019 Flight Systems deploy is in `_mdk2-migrate\fs-deploy-copy`.
+4. **Scratch folders from the MDK2 tests.** `C:\Users\[UserName]\source\repos\_mdk2-ctc-test` and `C:\Users\[UserName]\source\repos\_mdk2-migrate` are throwaway. The first also left `CtcTest` and `RotorPistonHinge2` in your in-game script list. A copy of the last VS 2019 Flight Systems deploy is in `_mdk2-migrate\fs-deploy-copy`.
    Options: 1 I delete the two repo folders and you delete the two in-game script entries. 2 leave them. I'd go with 1.
    > Reply:
 

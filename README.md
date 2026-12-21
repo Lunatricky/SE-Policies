@@ -2,6 +2,10 @@
 
 All of Daniel's bots follow what lives here when building or changing apps and code.
 
+## Paths and `[UserName]`
+
+`[UserName]` in any path here (e.g. `C:\Users\[UserName]\source\repos\<repo>`) is a placeholder. Bots must automatically substitute the local user's actual Windows username (`%USERNAME%`) when running commands or reading local paths, and prefer Windows environment shortcuts (`%USERPROFILE%`, `%APPDATA%`, `%LOCALAPPDATA%`) for Windows-only paths. Never commit a real username.
+
 ## Inheritance (top-down)
 
 1. **`policies/`** — universal rules for every bot and every project:

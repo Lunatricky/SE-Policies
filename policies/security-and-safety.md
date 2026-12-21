@@ -15,6 +15,10 @@
 - No secrets in the repo. Keep them in `.env` or the OS keychain. `.env` stays in `.gitignore`, with a value-free `.env.example` documenting required keys.
 - Never log secrets or paste them into issues, commits, or reports.
 
+## No personal usernames in repos
+- Never hardcode a personal OS username (like `C:\Users\<real-name>\...`) in committed repo files, docs, placeholders, or tests. Use `C:\Users\[UserName]\...`, or Windows environment shortcuts (`%USERPROFILE%`, `%APPDATA%`, `%LOCALAPPDATA%`) when the path is Windows-only.
+- Bots reading `[UserName]` in a path must substitute the local user's username (`%USERNAME%`) automatically.
+
 ## Destructive file operations
 - Deletes and overwrites go to a **recovery** location with **undo**, never straight to permanent deletion. Recovery has a size cap and expiry, and never removes recent items.
 - A move across devices is **copy → verify (hash) → delete source**. If the source changed during the copy, keep both copies. Same-device moves are atomic renames.

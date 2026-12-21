@@ -1,8 +1,8 @@
 # SE Sensor View — Phased Development Roadmap
 
-- **Target Repo:** `C:\Users\Morto\source\repos\SESensorView`
+- **Target Repo:** `C:\Users\[UserName]\source\repos\SESensorView`
 - **Policies:** Read `../../Shared/COMMON_RULES.md`, `../../Shared/agent-rules/README.md`, and `../00-plugin-guidelines.md` first.
-- **Execution Mode:** Phased development coordinated via `grok-bridge.exe` strictly confined to `C:\Users\Morto\source\repos\SESensorView`.
+- **Execution Mode:** Phased development coordinated via `grok-bridge.exe` strictly confined to `C:\Users\[UserName]\source\repos\SESensorView`.
 
 ---
 
@@ -128,16 +128,16 @@ Every sub-phase (4A, 4B, 4C, 5A, 5B, 6A, 6B, 6C) runs in a fresh, repo-confined 
 
 ```powershell
 $env:GROK_SANDBOX = "enabled"
-C:\Users\Morto\.grok\bin\grok-bridge.exe new `
-  --cwd "C:\Users\Morto\source\repos\SESensorView" `
+C:\Users\[UserName]\.grok\bin\grok-bridge.exe new `
+  --cwd "C:\Users\[UserName]\source\repos\SESensorView" `
   --permission-mode acceptEdits `
-  --rules "REPO-ONLY CONFINEMENT: Never create, edit, move, or delete any file outside C:\Users\Morto\source\repos\SESensorView. Do not touch Pulsar/Torch configs, %APPDATA%, or sibling repos (MD files is read-only reference only). Follow AGENTS.md. Never git push." `
+  --rules "REPO-ONLY CONFINEMENT: Never create, edit, move, or delete any file outside C:\Users\[UserName]\source\repos\SESensorView. Do not touch Pulsar/Torch configs, %APPDATA%, or sibling repos (MD files is read-only reference only). Follow AGENTS.md. Never git push." `
   --prompt-file "phase-brief.txt"
 ```
 
 **Per-sub-phase loop:**
 1. Write a focused brief (scope, files to touch, C# 7.3 constraints, acceptance criteria).
-2. Run `grok-bridge.exe new` confined to `C:\Users\Morto\source\repos\SESensorView`.
+2. Run `grok-bridge.exe new` confined to `C:\Users\[UserName]\source\repos\SESensorView`.
 3. Inspect `git status` and `git diff --stat`, run `dotnet build SESensorView.sln -c Release`, and verify 0 errors / 0 warnings.
 4. Make one clean commit for the sub-phase (never push unless Daniel asks).
 5. Update this roadmap with the commit hash and any notes.

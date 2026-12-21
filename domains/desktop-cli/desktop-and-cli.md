@@ -23,4 +23,4 @@
 
 ## Config, storage & delivery
 - Keep config and state in one documented per-user folder; write config/state files atomically (same-dir temp file + `fsync` + rename, with short Windows retry on `EPERM`/`EBUSY`).
-- Sync finished binaries and source updates to `C:\Users\Morto\source\repos\<repo>` on Mainframe and push to GitHub (see [`../../policies/agent-workflow.md`](../../policies/agent-workflow.md)).
+- Sync finished binaries and source updates to `C:\Users\[UserName]\source\repos\<repo>` on Mainframe and push to GitHub (see [`../../policies/agent-workflow.md`](../../policies/agent-workflow.md)).

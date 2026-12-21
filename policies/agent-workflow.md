@@ -32,4 +32,4 @@
 - List known gaps and open questions. Never claim performance numbers you didn't measure.
 
 ## Delivery & target repo priority
-- When a new build or update is ready, prioritize syncing and updating the target repository folder on Mainframe (`C:\Users\Morto\source\repos\<repo>`) and pushing to GitHub, since Daniel usually runs apps directly from the repo folder.
+- When a new build or update is ready, prioritize syncing and updating the target repository folder on Mainframe (`C:\Users\[UserName]\source\repos\<repo>`; bots substitute `[UserName]` with the local Windows username automatically) and pushing to GitHub, since Daniel usually runs apps directly from the repo folder.
