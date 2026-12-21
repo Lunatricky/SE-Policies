@@ -3,14 +3,25 @@
 All of Daniel's bots follow what lives here when building or changing apps and code.
 
 ## Inheritance (top-down)
-1. **`policies/`**: universal rules for every bot and project.
-2. **`domains/`**: stack or layer rules; apply every domain that fits:
-   - `frontend/`: UI design, click feedback, progress
-   - `backend/`: APIs, persistence, error handling, logs
-   - `desktop-cli/`: cross-platform CLI and local apps
-   - `space-engineers/`: SE rules, with `apps/`, `scripts/`, `plugins/`, `mods/`
-3. **`projects/`**: specs for general (non-SE) apps. SE projects live inside `domains/space-engineers/`.
 
-Lower levels add detail and may override higher ones for their scope. Safety rules are never relaxed. Skip a rule only where it clearly doesn't apply.
+1. **`policies/`** — universal rules for every bot and every project:
+   - [`agent-workflow.md`](policies/agent-workflow.md) — files as source of truth, passes, review loop, honest reports, target-repo delivery
+   - [`git-and-sessions.md`](policies/git-and-sessions.md) — branching (GitHub Flow), worktrees for parallel bots, atomic commits, tags, project-type table
+   - [`testing-and-quality.md`](policies/testing-and-quality.md) — practical test pyramid, static checks, smoke tests, safety-guard verification
+   - [`definition-of-done.md`](policies/definition-of-done.md) — completion checklist across project types
+   - [`security-and-safety.md`](policies/security-and-safety.md) — least privilege, no shell injection, secrets, safe file ops, Docker isolation
+   - [`async-performance.md`](policies/async-performance.md) — responsive UI, cancellation, bounded caches, throttling, measuring
+2. **`domains/`** — stack or layer rules; apply every domain that fits:
+   - [`frontend/`](domains/frontend/README.md) — UI design, immediate click feedback, progress, XSS/MIME hygiene, filterable views
+   - [`backend/`](domains/backend/README.md) — local-first APIs, CSRF/Origin checks, batched OS/IO queries, atomic persistence, graceful shutdown
+   - [`desktop-cli/`](domains/desktop-cli/README.md) — cross-platform Windows/Linux builds, CLI conventions, graceful elevation, reversible OS controls
+   - [`space-engineers/`](domains/space-engineers/README.md) — Space Engineers rules (`apps/`, `scripts/`, `plugins/`, `mods/`)
+3. **`projects/`** — specs for general (non-SE) apps ([NetVigil](projects/netvigil.md), [grok-bridge](projects/grok-bridge.md)). SE projects live inside `domains/space-engineers/`.
 
-The structure can grow: add a domain or project folder with its own `README.md` and link it here.
+Lower levels add detail and may override higher ones for their scope. Safety rules are never relaxed. Skip a rule only where it clearly does not apply, and say why.
+
+## Which practices fit which project?
+
+Not every project needs the same ceremony. See the **Project-Type Applicability** tables in [`policies/git-and-sessions.md`](policies/git-and-sessions.md) and [`policies/testing-and-quality.md`](policies/testing-and-quality.md) to match branching, tagging, and testing depth to the project (solo tool vs. multi-bot app vs. open-source repo vs. game mod/script).
+
+The structure can grow: add a domain or project file/folder and link it here.

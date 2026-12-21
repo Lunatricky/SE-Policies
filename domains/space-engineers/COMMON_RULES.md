@@ -1,35 +1,24 @@
-# Common rules (scripts and SE Blueprint Organizer)
+# Common rules (Space Engineers scripts and Blueprint Organizer)
 
-These rules apply to every repo and every chat that edits one: the in-game scripts (`MD files/domains/space-engineers/scripts/`) and the SE Blueprint Organizer app (`MD files/domains/space-engineers/apps/BlueprintOrganizer/`). The script policy (`Scripts/GROK_SE_BUILD.md`) and the app policy (`BlueprintOrganizer/APP_BUILD.md`) add rules for their own code; they do not override this file.
+Inherits [`../../policies/`](../../policies/README.md) (including Git branching, session branch checks, small atomic diffs, and task-vs-policy precedence in `git-and-sessions.md` and `agent-workflow.md`).
 
----
-
-## 1. Git hygiene
-
-- Work on the branch named in the task prompt. Do not commit on `master` unless asked.
-- Small diffs. Do not mix a refactor or a file move with a behavior change.
-- Do not edit sibling repos, or deploy copies (for example `$(APPDATA)/.../script.cs`, or a published app folder), unless that is the compile or publish output.
-- Do not reformat a whole file "for style" in the same change as a fix.
-
-### Branch check (cheap)
-
-On the **first edit** of a session only (skip if the user already named or confirmed the branch this chat):
-
-```
-git branch --show-current
-git log -1 --format='%ci %s'
-```
-
-Compare that name to the task. If they differ, or the task names a branch you know is stale, **stop and ask**. One sentence: current branch + why it might be wrong.
-
-Do **not** dump every remote tip or call the GitHub API unless the user asks "which branch is newest." Do not silently switch.
+These Space Engineers–specific rules apply to every repo and chat that edits the in-game scripts (`domains/space-engineers/scripts/`) or the SE Blueprint Organizer app (`domains/space-engineers/apps/BlueprintOrganizer/`). The script policy (`GROK_SE_BUILD.md`) and app policy (`APP_BUILD.md`) add rules for their own code; they do not override this file.
 
 ---
 
-## 2. Task prompt vs the policy file
+## 1. SE repo & deploy boundaries
 
-The task prompt wins on **scope** (which files, which behavior).
+- Work on the branch named in the task prompt. Do not commit on `master`/`main` unless asked.
+- Do not edit sibling repos, or SE deploy copies (for example `$(APPDATA)/.../script.cs` or a published app folder), unless that is the compile or publish output.
+- Do not dump every remote tip or call the GitHub API unless the user explicitly asks "which branch is newest."
 
-The policy file wins on **how** (for scripts: enums, INI, partials, tick cost; for the app: .NET 4.8, UI conventions, tests, publish).
+---
 
-If those conflict, stop and ask rather than "just implementing."
+## 2. SE policy scope ("how")
+
+Per [`../../policies/agent-workflow.md`](../../policies/agent-workflow.md), the task prompt wins on **scope** and the policy file wins on **how**:
+
+- **For PB scripts:** C# 6 only, obfuscation-safe enums, `MyIni` / Custom Data keys, partials, and per-tick instruction cost.
+- **For Blueprint Organizer:** .NET 4.8 target, UI conventions, tests, and publish layout.
+
+If the task prompt and an SE policy conflict, stop and ask rather than "just implementing."

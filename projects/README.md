@@ -1,7 +1,10 @@
 # Projects (level 3)
 
-Specs and rules for general (non-SE) apps. Each project gets its own folder with a `README.md`, and inherits `../policies/` plus the matching `../domains/` folders.
+Specs and project-specific conventions for general (non-SE) apps. Each project inherits [`../policies/`](../policies/README.md) plus the matching `../domains/` folders. Small projects use a single `<project>.md` sheet; larger ones can expand into a `<project>/README.md` folder.
 
-Known projects:
-- NetVigil (`Lunatricky/netvigil`): local network and process watchdog (Go, CLI + local web UI)
-- grok-bridge (`Lunatricky/grok-bridge`): Go wrapper around Grok Build CLI
+## Active projects
+
+| Project | Repo | Domains | Spec |
+|---|---|---|---|
+| **NetVigil** | `Lunatricky/netvigil` | `desktop-cli`, `backend`, `frontend` | [`netvigil.md`](netvigil.md) |
+| **grok-bridge** | `Lunatricky/grok-bridge` | `desktop-cli` | [`grok-bridge.md`](grok-bridge.md) |

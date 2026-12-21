@@ -1,7 +1,7 @@
 # Frontend domain
 
-Applies to any app with a UI (web, desktop or local web dashboard). Inherits `../../policies/`.
+Applies to any app with a UI (web, desktop, or local web dashboard). Inherits [`../../policies/`](../../policies/README.md).
 
 | File | Covers |
 |---|---|
-| `ui-design.md` | Mockup as visual reference, calm UI, consistent actions, standard input, keyboard first, immediate click feedback, progress for background work |
+| [`ui-design.md`](ui-design.md) | Visual & UX design, immediate click feedback, background progress, XSS escaping, MIME/cache headers, filterable views, keyboard & focus accessibility |
