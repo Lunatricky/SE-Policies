@@ -59,6 +59,9 @@ Create (or configure existing) teammate bots, each with the shared memory and th
 
 Delegated runs always: `--cwd <REPOS_ROOT>/<repo>` on a `feat/` branch (or `--worktree <name>` if another bot is active on the repo), `GROK_SANDBOX=enabled`, `--permission-mode acceptEdits`, `--grok-format stream-json`, `--timeout 25m`, plus the repo-only `--rules` from the skill. After each run: check `git status`, run the build/test gate, review, then commit.
 
+### Repo Starter Template
+When starting a new repository (or onboarding an existing one without an `AGENTS.md`), copy [`setup/AGENTS.template.md`](AGENTS.template.md) into the repo root as `AGENTS.md` and fill in the build/test commands.
+
 ## Step 7 — Kick off with the user
 Tell the user setup is complete (summarize tool versions, memory saved, skill installed, both bots created). Then have each bot open with:
 

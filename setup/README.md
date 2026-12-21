@@ -36,3 +36,8 @@ Full bot instructions: [GROK_BOT_RECIPE.md](GROK_BOT_RECIPE.md). Skill it instal
 - Start each project by asking for a phased plan; let the bot write it into the repo before any coding.
 - Keep a project's `AGENTS.md` short and pointing at this repo's rules.
 - Review diffs and commit per phase; only push when you're happy.
+
+## Included Files
+- [`GROK_BOT_RECIPE.md`](GROK_BOT_RECIPE.md) — 7-step bootstrap instructions executed by your Grok Bot.
+- [`grok-bridge-skill.md`](grok-bridge-skill.md) — portable `grok-bridge-cli` skill template.
+- [`AGENTS.template.md`](AGENTS.template.md) — starter `AGENTS.md` to copy into every new repository.
