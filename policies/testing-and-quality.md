@@ -15,6 +15,14 @@ Practical verification scaled to the project — enough to catch real bugs and r
    - For local web UIs or APIs, verify HTTP status codes, MIME types, and zero console/JS errors.
    - When a live run isn't possible on the current machine, state that plainly in the report — never conflate passing unit tests with a verified live run.
 
+## Scope tests to what actually changed
+To save time and token usage, only run the test layers and visual checks that the change can actually affect:
+- **Backend-only changes** (no UI, frontend, or IPC contract/schema changes): run backend static checks and backend unit/integration tests (plus a real-app smoke test only when shipping a new release build). **Skip frontend typechecks, frontend unit/E2E suites, and screenshots.**
+- **Frontend-only changes** (no backend or IPC changes): run frontend static checks, unit/E2E tests, and UI build; skip unrelated backend test suites.
+- **Docs-only changes:** skip code builds and test suites unless a doc/lint check applies.
+- **Cross-cutting changes** (IPC contracts, shared schemas, or full-stack features): run both backend and frontend suites.
+- **Screenshots:** only capture or review screenshots when visual layout or UI rendering changed — never take or regenerate screenshots for backend-only or non-visual changes.
+
 ## Quality checks before merging to `main`
 - Zero skipped or failing tests without an explicit reason documented in the report.
 - No dead code, leftover debug prints, or hardcoded temporary paths.
