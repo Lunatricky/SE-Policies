@@ -19,7 +19,7 @@ All of Daniel's bots follow what lives here when building or changing apps and c
    - [`frontend/`](domains/frontend/README.md) — UI design, immediate click feedback, progress, XSS/MIME hygiene, filterable views
    - [`backend/`](domains/backend/README.md) — local-first APIs, CSRF/Origin checks, batched OS/IO queries, atomic persistence, graceful shutdown
    - [`desktop-cli/`](domains/desktop-cli/README.md) — cross-platform Windows/Linux builds, CLI conventions, graceful elevation, reversible OS controls
-   - [`space-engineers/`](domains/space-engineers/README.md) — Space Engineers rules (`apps/`, `scripts/`, `plugins/`, `mods/`)
+   - [`space-engineers/`](domains/space-engineers/README.md) — Space Engineers rules (`apps/`, `scripts/`, `plugins/`, `mods/`) and [`KNOWN_ISSUES.md`](domains/space-engineers/KNOWN_ISSUES.md)
 3. **`projects/`** — specs for general (non-SE) apps ([NetVigil](projects/netvigil.md), [grok-bridge](projects/grok-bridge.md)). SE projects live inside `domains/space-engineers/`.
 
 Lower levels add detail and may override higher ones for their scope. Safety rules are never relaxed. Skip a rule only where it clearly does not apply, and say why.

@@ -33,3 +33,9 @@
 
 ## Delivery & target repo priority
 - When a new build or update is ready, prioritize syncing and updating the target repository folder on Mainframe (`C:\Users\[UserName]\source\repos\<repo>`; bots substitute `[UserName]` with the local Windows username automatically) and pushing to GitHub, since Daniel usually runs apps directly from the repo folder.
+
+## Known issues: log them, check them first
+- When a notable or recurring issue is diagnosed or resolved (plugin/mod quirk, physics/collision bug, tool or environment pitfall), log it in that context's `KNOWN_ISSUES.md` under `domains/<context>/` (e.g. [`domains/space-engineers/KNOWN_ISSUES.md`](../domains/space-engineers/KNOWN_ISSUES.md)). Each context gets its own file; create it from the same template when its first issue appears. Don't leave the fix buried in chat history.
+- Each entry records: **date**, **symptom**, **cause**, **fix / how to disable**, and **status**. Update the existing entry (don't duplicate) when more is learned.
+- When troubleshooting, check the relevant `KNOWN_ISSUES.md` first.
+- No personal usernames in entries: use `[UserName]` or `%APPDATA%`-style paths.
