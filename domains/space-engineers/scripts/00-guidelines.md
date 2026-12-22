@@ -40,6 +40,7 @@ Hot path = `Main` / per-tick flight or fire.
 - GridTerminalSystem scans: constructor, rare refresh, or every N ticks — not every Update1.
 - One LCD line is one `string.Format` (or interpolation). Do not split into many `Append` calls.
 - Cap work on Update1 / Update10. Prefer Update100 for rare checks.
+- Camera raycast / lidar charge: never leave `EnableRaycast` charging nonstop. Cap banked charge at a task-appropriate max range (e.g. mining lidar: 5 km, enough for a few scans in a row while keeping scans short enough for accurate voxels); turn raycast off once the cap is reached and back on only to top up.
 
 ---
 
