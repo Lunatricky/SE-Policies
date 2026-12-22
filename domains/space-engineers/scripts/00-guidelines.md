@@ -66,6 +66,7 @@ Hot path = `Main` / per-tick flight or fire.
 - No `enum.ToString()` on sprite text.
 - MP LCD sprite blank/blue: known server-side sprite streaming desync. Fix is a periodic empty `MySprite()` at the start of the draw frame in `Sprites.DrawTo`.
 - Leaving any screen that reads cockpit keys keeps the player's cockpit off the main seat until every key that was down has been released.
+- Call `Echo(_lastText)` on every `Main()` tick, even when status text and LCDs are only rebuilt periodically or on change. Reuse the cached string (no per-tick allocation). Skipping `Echo()` on a tick clears the PB's DetailedInfo, so the BuildInfo mod keeps swapping in its cached copy with the 2-line "(Text from 0s ago)" header and the terminal readout jumps up and down.
 
 ---
 
