@@ -109,3 +109,12 @@ Most reverts were a new mode, a new store, or a new screen built before the last
 - Rules that apply to every script (C# 6, obfuscation, performance, INI vs Storage, LCD basics, "do not build what we just threw away") stay in this file and `GROK_SE_BUILD.md`.
 - Rules that are specific to one script (GPS name parts, combat target pipeline, hive formation axes, railgun charge sequence) live in that script's MD folder.
 - If a pattern appears in a second script, move the shared part here and leave a short pointer in each script's notes.
+
+---
+
+## 10. Programmable Block Custom Data INI
+
+- Mark each script's Custom Data with a header section above its sections matching Flight Systems: `[<ScriptName>: <Me.EntityId> ]` (followed by a blank line and the script's own named INI sections).
+- Never skip writing a script's own sections just because `Me.CustomData` is non-empty (e.g. another script previously ran on the PB).
+- On recompile or reload: parse the existing INI, snapshot all sections and keys, read and preserve every player-changed value from this script's owned sections, delete this script's old header and owned sections, and rewrite a fresh INI from the current version with all keys organized in canonical order (so new keys from newer versions always appear and removed keys are cleaned up).
+- Preserve all foreign sections (other scripts' Custom Data) verbatim. If another script left non-INI text and our owned sections are absent, preserve that text verbatim in `MyIni.EndContent` (after `---`). If our own INI has a syntax error, set `BadCustomData = true` and leave `Me.CustomData` untouched so the player can fix it.

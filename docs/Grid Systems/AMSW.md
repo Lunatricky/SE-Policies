@@ -3,7 +3,7 @@
 Behavior reference for the **AMSW (worker)** script (worker PB, `AMSW/`). Describes what the code does **now**, not plans or style rules (see `policies/logic-docs.md`). Other Grid Systems scripts have their own file in this folder.
 
 - Repo: `Lunatricky/SE-script-GridSystems` (`C:\Users\[UserName]\source\repos\Grid Systems`)
-- Written against commit: **bc6f57f** (main)
+- Written against commit: **c86fea9** (main)
 - Shared code used: `Shared/` (`AmsProtocol.cs`, `FlightMath.cs`, `RepeatIgcSender.cs`). Every IGC send goes through `RepeatIgcSender` and repeats for `TxTicks` (12) consecutive ticks; receivers dedup.
 
 ## 1. Commands
@@ -64,7 +64,9 @@ Drill center flies on the line entry + DigDir·d with forward = DigDir and up = 
 ## 12. Docking (`AMSW/Features/DockingOps.cs`)
 RequestingDock sends dock request; mother answers with beacons (`OnDockBeaconReceived`). TransitToMother routes around the mother OBB; ShadowingMother holds clearance 40–150 m until the mother is stable (`IsMotherStableForFinalDock`: speed ≤ 12, ang ≤ 0.06, accel ≤ 1.2); FinalDocking then `CompleteDocking` (docked power mode).
 
-## 13. Settings defaults (Custom Data, `AMSW/Domain/Settings.cs`)
+## 13. Settings & Custom Data (`AMSW/Domain/Settings.cs` → `SyncCustomData`)
+- Header: `[AMSW: <Me.EntityId> ]` above sections `[AMSW]` and `[AMSW Tags]` (migrates legacy `[Tags]` keys if `[AMSW]` was present).
+- On recompile or `reload`, snapshots existing INI, preserves player-changed values from owned sections, removes old AMSW header/sections, and rewrites fresh sections in canonical order (adding new keys automatically) while preserving foreign scripts' INI sections (or non-INI text after `---`). Syntax errors in owned INI set `BadCustomData` without overwriting Custom Data.
 CruiseSpeed 20, OpenSpaceSpeed 80, InsideObbMaxSpeed 3.5, MineSpeed 0.3, RockApproachSpeed 6, ClearSpeed 1.2, ClearMargin 0 (auto), BackoutSpeed 3, ShaftThrustCapPct 25, ShaftMaxAccel 2.5, ApproachDist 50, HoverClearance 25, ShadowMin/MaxClearance 40/150, AsteroidClearDist 150, UndockDist 14, DepleteDist 3, StoneOnlyDist 1.5, MaxStonePct 70, StuckSec 20, DrillFullPct 95, StoneEmptyTicks 20, StoneStallTicks 180, LowBatt/LowH2Pct 20, ResumeCargo/Batt/H2Pct 5/80/80, MaxShafts 19, ShaftSpacingOverride 0, MaxDockMother Speed/AngSpeed/Accel 12/0.06/1.2, MaxBeaconJump 2.5, DockSettleTicks 120, MotherSafetyMargin 5, SensorMargin 4, TxTicks 12.
 
 ## 14. Persistence
