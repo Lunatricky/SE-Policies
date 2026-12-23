@@ -8,3 +8,4 @@ Rules: [`../policies/logic-docs.md`](../policies/logic-docs.md).
 |---|---|---|
 | Grid Systems | AMSM (mothership) | [`Grid Systems/AMSM.md`](Grid%20Systems/AMSM.md) |
 | Grid Systems | AMSW (worker) | [`Grid Systems/AMSW.md`](Grid%20Systems/AMSW.md) |
+| lattice-starter | Lattice (desktop app) | [`lattice-starter/LOGIC.md`](lattice-starter/LOGIC.md) |
