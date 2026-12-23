@@ -41,3 +41,6 @@ ScanRange 2000, MaxChargeDist 5000, MaxDepth 10, StandoffDist 16, TxTicks 12, Be
 
 ## 6. Persistence
 `Save()` to Storage (`Program.cs` → `Save`/`LoadStorage`): lidar target (`MotherLidar.Serialize`, `T|…` line) and worker registry.
+
+## 7. Mother LCD (`AMSM/Features/Display.cs`)
+Plain text on the PB screen and tagged LCDs. Optional collision danger/caution banner first. Then: header, bad Custom Data warning, alerts, lidar charge and bound camera, surface distance and hit label, max bore depth, the `depth = OreDist - SurfaceDist` tip, and the last action. Then one entry per worker: name, state, return reason, shaft number, depth, ore %, battery %, and H2 % when the miner has hydrogen.

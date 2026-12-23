@@ -4,25 +4,23 @@ Roadmap for the AMS mothership script. Work is on branch `feature/ams-feature-cr
 
 ## A. Agreed next work
 
-1. **Mother menu.** Use the missile MotherShip tile layout. A few limited colour palettes later is acceptable. The `menu` argument switches the LCD to the menu; otherwise the LCD shows the current info.
-2. **LCD rendering.** Sprites by default. An FS-style text Ini toggle (`Text Panels`) switches to plain text.
-3. **Ore quotas.** Show the predicted amount of ingots. Quotas are editable from the menu. A separate LCD shows the quotas so smaller LCDs stay readable.
-4. **Ore catalog.** When a miner mines an ore, mark a GPS near that vein so the player can return later. This feeds a later GPS manager.
+1. **Mother LCD.** General info on top in cards, like the missile MotherShip sprites. Workers in a grid of cards underneath, with the same look and feel. Daniel wants to revise the current LCD contents first.
+2. **Mother menu.** Missile MotherShip tile layout. A few limited colour palettes later is acceptable. The `menu` argument switches the LCD to the menu; otherwise the LCD shows the info.
+3. **LCD rendering.** Sprites by default. An FS-style `Text Panels` toggle switches to plain text.
+4. **Ore quotas.** Predicted ingots on a separate LCD, editable from the menu. Reaching a quota stops the job.
+5. **Shared connectors.** If more miners than connectors: once a worker is ready to continue its job it leaves the connector free. When its job ends it hovers next to the mother. If more than one worker follows the mother, spread the hover spots far enough apart that other large ships can still dock. If one miner per connector, keep the miner docked in case the mother needs to jump.
+6. **Last known miner location and direction.** Show the status the miner already sends on the mother LCD.
+7. **Ore catalog.** Mark a GPS near a mined vein.
 
 ## B. To discuss
 
-1. **Shared mothership connectors.** Several miners sharing one connector needs in-game discussion.
+1. **GPS choice.** Should the mother menu choose a GPS, or should that stay with the later GPS manager?
    > Reply:
 
-2. **Long-term parking when there are more miners than connectors.** Hangar-style approaches with turns. Recommendation: a separate parking script on the mother plans the route, and AMSW only follows the waypoints.
-   > Reply:
-
-3. **Last known miner location and direction.** AMSW already sends status with position and velocity. Recommendation: show that on the mother LCD rather than add a new channel.
-   > Reply:
-
-4. **Ore quota scope.** What the quota counts, and whether reaching it stops mining that ore.
+2. **LCD contents.** Waiting on Daniel's revision of the current mother LCD contents.
    > Reply:
 
 ## C. Later
 
-1. **GPS manager.** If the API allows, set jump drive distance to the distance between the GPS and the grid, aim the ship at the GPS, and leave the player to do a blind jump. `IMyJumpDrive.JumpDistanceMeters` is settable.
+1. **Long-term parking.** A separate parking script on the mother plans hangar routes, and AMSW follows the waypoints.
+2. **GPS manager.** Set jump drive distance to the distance between the GPS and the grid, aim the ship at the GPS, and leave the player to do a blind jump.
