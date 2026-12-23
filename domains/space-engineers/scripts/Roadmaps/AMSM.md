@@ -13,6 +13,7 @@ Roadmap for the AMS mothership script. Work is on branch `feature/ams-feature-cr
 7. **Ore catalog.** Mark a GPS near a mined vein.
 
 8. **Concurrent mining.** Several miners work one job. The mother keeps one shared shaft plan and gives each miner its own shaft. Each miner also gets its own hover spot beside the mother and its own path, so miners don't collide. Proposed: lay the hover spots around the mother's bounds, aligned to the lidar direction when there is a scan, otherwise to the mother's controller.
+9. **Refuel queue.** Low fuel still sends a worker to dock and refuel, then back to its hover spot. Workers tell the mother they want to dock, and the mother clears them one at a time so they don't all dock at once.
 ## B. To discuss
 
 1. **GPS choice.** Should the mother menu choose a GPS, or should that stay with the later GPS manager?
@@ -25,4 +26,5 @@ Roadmap for the AMS mothership script. Work is on branch `feature/ams-feature-cr
 
 1. **Long-term parking.** A separate parking script on the mother plans hangar routes, and AMSW follows the waypoints.
 2. **GPS manager.** Set jump drive distance to the distance between the GPS and the grid, aim the ship at the GPS, and leave the player to do a blind jump.
+
 
