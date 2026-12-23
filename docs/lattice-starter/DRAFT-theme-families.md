@@ -6,7 +6,7 @@
 - Target repo: `Lunatricky/lattice-starter` (`C:\Users\[UserName]\source\repos\lattice-starter`)
 - Reference UX: Blueprint Organizer family suggestions (`FamilySuggest.cs`, `OrganizerFamilies.cs`, `UserFamilies.cs`)
 - UI rules: [`domains/frontend/ui-design.md`](../../domains/frontend/ui-design.md)
-- Mockup: [	heme-families-mockup.png](theme-families-mockup.png)
+- Mockup: [`theme-families-mockup.png`](theme-families-mockup.png)
 
 ---
 
