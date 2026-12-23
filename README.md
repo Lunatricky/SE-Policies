@@ -22,6 +22,8 @@ All of Daniel's bots follow what lives here when building or changing apps and c
    - [`space-engineers/`](domains/space-engineers/README.md) — Space Engineers rules (`apps/`, `scripts/`, `plugins/`, `mods/`) and [`KNOWN_ISSUES.md`](domains/space-engineers/KNOWN_ISSUES.md)
 3. **`projects/`** — specs for general (non-SE) apps ([NetVigil](projects/netvigil.md), [grok-bridge](projects/grok-bridge.md)). SE projects live inside `domains/space-engineers/`.
 
+**docs/** — behavior references (docs/<Project>/LOGIC.md), not rules. See [docs/README.md](docs/README.md).
+
 Lower levels add detail and may override higher ones for their scope. Safety rules are never relaxed. Skip a rule only where it clearly does not apply, and say why.
 
 ## Which practices fit which project?
