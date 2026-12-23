@@ -13,6 +13,14 @@ Behavior reference for the **AMSW (worker)** script (worker PB, `AMSW/`). Descri
 ## 2. Block detection
 (`AMSW/Domain/Blocks.cs` → `Scan`, `ClassifyConnectors`, `IsStoneSorter`): ejector connectors = connectors matching `EjectorTag`; if none, any connector with ThrowOut on, name containing *eject*/*stone*/*poop*, or CollectAll while unconnected and not the saved dock connector. Others are dock candidates (saved ID > connected > first). Stone sorters = Whitelist sorters whose filter has Ore/Stone. Ejectors are not counted as storage for fill % (`InventoryTracker`). Also computes drill center, drill spacing/packing (`ComputeDrillSpacing`) and sensor boxes (`ComputeBoundsAndSensor`).
 
+## 2a. Automatic mother binding (`AMSW/Features/Comms.cs`)
+- The worker remembers its mother PB id (`M|` in Storage) and mother grid id (`G|`, new; old saves without it load as 0).
+- Bound (`_motherPbId` != 0): `JOB`, `SHF`, `END`, `HVR`, `DBCN`, `RCL`, `STP` and `SKP` are accepted only when `msg.Source` is the bound mother, so another mother's `recall`, `emergency` or `stop` broadcast is ignored. `JOB` and `DBCN` never replace an existing binding.
+- `BND` from a mother is accepted only while the worker's dock connector is connected and the `BND` connector id (or mother grid id) matches the connector it is docked to. It rebinds the worker to that mother, saves, and sends `REG` right away. This is how a worker docked on a new mother (including a subgrid hangar connector) changes mother.
+- Unbound: `JOB`, `HVR` and `DBCN` bind the worker to the sender; `SHF` and `END` are accepted; broadcast `RCL`, `STP` and `SKP` are ignored.
+- `reset` clears both mother ids (unbinds) and re-registers. A worker still connected to a mother construct is claimed again by that mother's `BND`.
+- `REG` and `STAT` end with the bound mother PB id and a docked flag; `ACK`, `DREQ` and `SRES` end with the bound mother PB id. `REG` stays broadcast so the mother a worker is docked on can see it.
+
 ## 3. Jobs from the mother
 - Worker receives `JOB` → `BeginJob(...)` (`MiningOps.cs`). The mother runs one job at a time and owns the shared shaft plan; the `JOB` tail gives this worker its assigned shaft (q, r, index), the plan spacing/packing, ore depth hints, its hover spot and lane, and the share flag. A `JOB` without a shaft makes the worker wait at its hover spot ("Waiting for shaft"). Later shafts arrive as `SHF`.
 - After each shaft the worker reports `SRES` (job, shaft, q, r, expand = shaft had ore and was not mostly stone, ore start/end depths, safe standoff) and waits for the next `SHF`. If the mother has not been heard for 600 ticks while waiting, it returns to dock.

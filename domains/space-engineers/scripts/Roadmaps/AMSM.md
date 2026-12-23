@@ -21,6 +21,7 @@ Roadmap for the AMS mothership script. Work is on branch `feature/ams-feature-cr
 15. **Hover command.** `hover` or `hover <name>` sends loose, stopped and shared-dock workers to their hover spots and holds them there until mine, recall, stop, dock or reset. Workers in a shaft or docking are left alone; a worker alone on its own dock stays docked. Also on the menu Job page.
 16. **Emergency connectors.** Overflow connectors marked by the exact Custom Data line `[AMS Emergency]` (`[AMSM Tags]` key `Emergency`). The menu Docking page lists the connectors and toggles the tag on each, or the line can be added by hand. They are not counted as regular docks.
 17. **Emergency command.** `emergency` turns the overflow connectors on and recalls all workers home so they can reach safety; overflow connectors are only granted when no regular dock is free. Combat Systems can trigger it with `TryRun("emergency")` when an enemy is detected. `emergency off` (or the Docking page toggle) turns the overflow connectors off again.
+18. **Automatic mother binding.** Workers bind to one mother automatically. A mother claims workers connected to its construct (subgrid connectors included) with `BND`, ignores workers bound to another mother unless they are connected to its construct, and does not take unbound workers docked elsewhere. Two mothers on the default `ChannelTag` nearby no longer share workers.
 
 ## B. Open
 

@@ -11,6 +11,7 @@ Roadmap for the AMS worker script. Work is on branch `feature/ams-feature-creep`
 5. **Found ores.** Report ores found in the miner's inventory to the mother, so the mother LCD shows ore types as soon as they are found.
 6. **Commanded hover.** When the mother sends `hover`, fly to the assigned hover spot and hold there (undocking first if docked and the sensor is OK) until a new job, recall, stop, dock or reset. Workers busy in a shaft or docking ignore it.
 7. **Emergency docks.** Dock at an emergency overflow connector the mother grants during an emergency like any other dock.
+8. **Automatic mother binding.** Bind to the first mother that commands it or claims it with `BND` while docked on that mother's construct, ignore orders and broadcasts from other mothers, rebind only through `BND` while docked on the new mother, and unbind on `reset`. Binding is saved in Storage.
 
 ## B. Open
 
