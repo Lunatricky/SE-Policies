@@ -3,44 +3,108 @@
 Behavior reference for the **AMSM (mothership)** script (mothership PB, `AMSM/`). Describes what the code does **now**, not plans or style rules (see `policies/logic-docs.md`). Other Grid Systems scripts have their own file in this folder.
 
 - Repo: `Lunatricky/SE-script-GridSystems` (`C:\Users\[UserName]\source\repos\Grid Systems`)
-- Written against commit: **f77a72d** (main)
+- Written against commit: **655e67f** (`feature/ams-feature-creep`)
 - Shared code used: `Shared/` (`AmsProtocol.cs`, `FlightMath.cs`, `RepeatIgcSender.cs`). Every IGC send goes through `RepeatIgcSender` and repeats for `TxTicks` (12) consecutive ticks; receivers dedup.
 
 ## 1. Commands
 (`AMSM/Features/Dispatch.cs` → `HandleCommand`)
 | Arg | Effect |
 |---|---|
-| `scan [range]` | Lidar raycast (range > 10 overrides `ScanRange`), stores target, saves |
-| `depth <m>` | Sets `MaxDepth` (5–500) |
-| `mine [depth]` | Optional depth (5–500), then `DispatchJob()` |
-| `recall` | Broadcast MsgRecall to all workers |
-| `stop` | Broadcast MsgStop to all workers |
+| `scan [range]` | Lidar raycast (range > 10 overrides `ScanRange`), stores target, saves. Refused while a job is running or finishing ("Job running. recall or stop first.") |
+| `depth <m>` | Sets `MaxDepth` (5–500); also updates a running job's plan |
+| `mine [depth]` | Optional depth (5–500), then `TryMine()`: starts the one shared job (or adds ready workers to the running job on the same target). A different target while a job runs is refused |
+| `recall` | Broadcast MsgRecall to all workers; cancels the job |
+| `stop` | Broadcast MsgStop to all workers; cancels the job |
 | `skip [name]` | Unicast MsgSkip to workers (optionally name-filtered, case-insensitive substring) whose state code is 3–7 (TransitToStandoff…EjectingStone) |
 | `reload` | Re-read Custom Data, rescan blocks |
-| `reset` | Clear lidar target and worker registry |
+| `reset` | Clear lidar target, worker registry and job |
 | `status` | Redraw |
+| `menu` | Open/close the seat menu (see 9). Needs a seated player |
+| `text` | Toggle `Text Panels` (sprites ↔ plain text) and save it; last action shows `Text` or `Sprites` |
+| `up` `down` `left` `right` `apply` `back` `page` | Menu navigation (only while the menu is open; otherwise "Menu closed") |
 
 ## 2. Block detection
 (`AMSM/Domain/Blocks.cs` → `Scan`): blocks filtered by `IsSameConstructAs(me)`, so cameras on rotor/hinge/piston subgrids count; docked grids don't. Cameras go through `CameraTag` filter, then `PickCamera`: first working camera named *LIDAR* > active camera > camera most parallel to the controller (dot > 0.7) > first working > first. Missing camera/controller/connector → alert `NO CAMERA` / `NO CONTROLLER` / `NO CONNECTOR`.
+- Text panels tagged `LcdTag` (default `[AMS]`) are info LCDs. Text panels tagged `QuotaTag` (default `[AMS Quota]`) are quota/catalog LCDs (checked first).
+- All ship controllers are kept for the menu (seat lookup and spare main seat).
+- Broadcast controllers (also on subgrids) are kept for ore catalog GPS (see 11).
 
 ## 3. Lidar scan and aim (`AMSM/Features/Lidar.cs`)
 - `TickCharge` keeps raycast on only while `AvailableScanRange` < cap (max of `MaxChargeDist` 5000, `ScanRange` 2000) — charge never grows unbounded.
 - `Scan` casts from the bound camera's own position/forward (works for subgrid cameras). Status shows charge time if not ready; hits < 2 m rejected.
 - Stores `HitPos`, `CameraPos`, `DigDir = normalize(hit − camera)`, `SurfaceDistance`, `ScanUp` = controller Up (camera Up if no controller).
 
-## 4. Dispatch / IGC (sending side)
-- `DispatchJob` (`Dispatch.cs`): needs a target and a ready worker (`WorkerRegistry.PickReadyWorker`). Captures the mother dock frame, computes mother bounds/OBB and clear-approach distance, sends `EncodeJob` (hit, DigDir, MaxDepth, StandoffDist, connector, mother centre/radius/OBB, ScanUp) by unicast.
-- Sends dock beacons every `BeaconIntervalTicks` (75) (`DockBeacon.cs`) in reply to worker dock requests.
-- `mine` to a docked worker that has a saved job resumes it (resume logic lives on AMSW, see `AMSW.md`).
-- `skip` targets only workers in state codes 3–7 (TransitToStandoff…EjectingStone).
+## 4. One job, shared shaft plan (`AMSM/Domain/ShaftPlan.cs`, `AMSM/Features/MiningCoord.cs`)
+- The mother runs **one job at a time** with any number of workers on it. `mine` starts a job (`_plan.Begin`) from the lidar hit, DigDir and up hint, or launches more ready workers onto the running job if the lidar target is the same.
+- The mother owns the shaft plan: a lattice of shaft cells (q, r) around the hit on the plane normal to DigDir. Spacing = the largest drill head spacing reported by seen workers; hex packing only if every reporting head is hex. A worker whose head is larger than the plan spacing, or rectangular on a hex job, is held off the job (`HeadExcluded`, shown as "held").
+- Shafts are assigned per worker (`TryAssign`); a result with ore that is not mostly stone (`SRES`, `OnShaftResult` → `AcceptResult`) adds the unvisited neighbours with no radius limit. There is no `MaxShafts` and no 3-cell limit: the job ends when no open or assigned shaft remains.
+- Delivery: docked/idle workers that have not had this job get `JOB` (dig frame + tail with spacing, shaft, hover spot, lane, share flag); airborne workers get `SHF` (next shaft). Workers in shaft/return states are not given a new shaft until they are ready.
+- Job end (`FinishJob`): sends `END` to seen workers with stay = 1 when connectors are not shared (workers dock and stay docked), stay = 0 when shared (workers hover beside the mother). The plan is deactivated and the job is "finishing" until no worker is in shaft states.
+- Quota stop: `JobShouldStop()` = plan active and `QuotaReached()` (see 10). Same end-of-job behaviour, last action "Quota reached. …".
+- Shared connectors (`ShareConnectors`): true when seen workers > working, non-ejector mother connectors.
 
-## 5. Settings & Custom Data (`AMSM/Domain/Settings.cs` → `SyncCustomData`)
-- Header: `[AMSM: <Me.EntityId> ]` above logical sections `[AMSM Comms]`, `[AMSM Scan & Job]`, `[AMSM Docking]`, and `[AMSM Tags]` (automatically migrates legacy `[AMSM]` and `[Tags]` keys on recompile/reload).
+## 5. Hover spots and lanes (`MiningCoord.cs` → `ComputeWorkerSpot`, `SendHover`)
+- Each registered worker gets a fixed hover slot. Slots alternate right/left of the dig frame, in tiers and rings, and are nudged off connector approach directions so other large ships can still dock.
+- The spot is mother-grid-local: bounds centre + direction × (OBB support + worker hover clearance + `MotherClearanceMargin` + miner radius).
+- The lane point is on the standoff plane in front of the vein, offset sideways, so each worker has its own path to and from the vein.
+- The frame follows the plan DigDir (or the lidar target), else the controller. Hover data goes in the `JOB` tail and in `HVR`, refreshed every `BeaconIntervalTicks` for airborne workers outside shaft states.
+
+## 6. Dock queue (`MiningCoord.cs` → `TickDockGrants`, `AMSM/Features/DockBeacon.cs`)
+- A worker that wants to dock reports it (STAT `wantDock`, or DREQ). The mother queues requests by arrival tick and clears the oldest first, one per free connector, so workers do not all dock at once.
+- A free connector is working, not an ejector, not connected, and not already cleared for another worker; connectors whose approach direction is close (dot > 0.72) to a cleared worker's approach are skipped. The worker's own previous connector is preferred.
+- Clearance is revoked if the connector is lost or taken by another grid. Beacons are sent only to cleared workers.
+- Low fuel/H2 or full cargo still sends a worker to dock; after refuelling/unloading it returns to its hover spot or next shaft.
+
+## 7. Dispatch / IGC (sending side)
+- `JOB` unicast carries hit, DigDir, MaxDepth, standoff, connector, mother centre/radius/OBB, up hint, plus the tail (spacing, shaft, hover, lane, share).
+- Messages: `REG`, `JOB`, `ACK`, `STAT`, `DREQ`, `DBCN`, `RCL`, `STP`, `SKP`, `SHF`, `SRES`, `END`, `HVR`.
+- `STAT` index 18 is the worker's found-ore mask (10 bits: Stone, Iron, Nickel, Cobalt, Magnesium, Silicon, Silver, Gold, Platinum, Uranium). Older workers without it report no ores.
+
+## 8. Mother LCD (`AMSM/Features/Display.cs`)
+- Sprites by default (missile MotherShip card style), laid out from `SurfaceSize`/`TextureSize`, scale capped; an empty `MySprite()` is drawn about every 3 s (desync fix). `Text Panels = true` draws one left-aligned plain-text column instead.
+- Drawn on the PB screen and info LCDs. While the menu is open these show the menu; when it closes they show info again.
+- Sprite cards on top: **AMSM** (last action, job line: job #, shafts dug/open, shared/keep, miner count), **Surface** (surface distance and hit label, ores found), **Quota** (only when a found ore has a quota: lowest quota % and theoretical ETA), **Alert** (only when collision warning, bad Custom Data or an alert). Lidar charge, the tip and Max Bore Depth are not shown.
+- Below: a grid of worker cards (name; state, return reason, held; shaft, depth, ore %, battery, H2; last known position as distance and left/right bearing from the mother controller, report age, and heading L/R when speed > 1 m/s). If not all fit, pages rotate about every 5 s.
+- Text mode shows the same info as lines, plus the collision banner.
+- The cached text is echoed every tick.
+- Quota LCDs (plain text): each ore "have / quota" (or `--` when no quota), `Catalog: on/off`, and the catalog GPS strings.
+
+## 9. Seat menu (`AMSM/Features/Menu.cs`)
+- `menu` from a seated player opens the menu on that seat; `menu` again closes it. Leaving the seat closes it.
+- Seat Custom Data section `[AMSM]`: the first `menu` from a seat writes `Menu=-1` only if the key is missing.
+- Surface: `Menu=-1` (auto) → on blocks with more than one surface, the `LCD1` surface from `[AMSM]`, else an `LCD1` key in another section (e.g. `[Flight Systems]`), else surface 0; single-surface blocks use surface 0. An explicit `Menu` index is used as set; an empty or invalid `Menu` does not take a surface.
+- The chosen surface is snapshotted (content type, font, colours, script, text) and restored on close, seat exit or recompile (snapshot kept in Storage `N|`/`Z|`).
+- Hold: a spare controller (cockpit preferred, else remote) is made Main Cockpit, which locks the seated player's input. Control thrusters and gyros are not touched; a controller that is already main is left alone. Main is cleared only on the block the script set, after the menu is closed and movement/roll are released.
+- Pages (missile-style tiles, by Custom Data topic): **Job** (scan, mine, recall, stop; depth, standoff, scan range), **Quotas** (each ore, have / quota; left/right change by the step, apply cycles the step 1k → 10k → 100k → 1M), **Catalog** (catalog on/off, list of marked veins as GPS strings), **Comms** (channel, Tx ticks, beacon interval), **Docking** (clearance), **Tags** (read-only), **Display** (Text Panels).
+- Menu edits are written to Custom Data (`MotherSettings.Store`), keeping other keys and foreign sections.
+
+## 10. Ore quotas (`AMSM/Features/Quotas.cs`)
+- Per-ore quotas in ingots in `[AMSM Quotas]`; 0 = no quota. Editable in Custom Data or on the menu Quotas page.
+- "Have" = ingots of that type on the same construct + stored ore × vanilla refinery yield (no modules): Stone 0.014 gravel, Iron 0.70, Nickel 0.40, Cobalt 0.30, Magnesium 0.007, Silicon 0.70, Silver 0.10, Gold 0.01, Platinum 0.005, Uranium 0.01. Stone also adds iron 0.03, nickel 0.0024, silicon 0.004. Basic refinery yields are not modelled. Inventories sampled about every 300 ticks.
+- Found ores: the job's ore mask collects new bits from worker STAT reports (reports in the first ~60 ticks after a job starts are ignored). Ore names show as soon as reported; more are added as merged veins reveal them.
+- Quota % and theoretical ETA are shown only when at least one found ore has a quota. % = the lowest have/quota among those ores. ETA = the longest remaining/rate among them, from a smoothed ingots-per-minute rate (0.7 old + 0.3 new, sampled about every 300 ticks); `--` while the rate is unknown. "Theoretical" because the vein may not hold enough ore. Both update as the job runs. No vein-size estimate.
+- `QuotaReached()`: true when every found ore of this job that has a quota has reached it (0.5 kg tolerance). It then stops the job (see 4). No quota, or no ore found yet, never stops the job.
+
+## 11. Ore catalog (`AMSM/Features/Quotas.cs`)
+- When `Catalog` is on and a worker reports a newly found ore, the mother stores a vein mark for each new ore at the worker's shaft mouth (`ShaftPlan.CellWorld`), else the plan origin, else the worker's last position, else the PB position.
+- Marks live in Storage (`G|ore|x|y|z|sent`), max 40, oldest dropped. Not written to Custom Data.
+- Real GPS: for each unsent mark the mother sends the `GPS:Name:x:y:z:` string through a working Broadcast Controller on the construct (`IMyChatBroadcastControllerComponent.SendMessage`). A GPS received in chat appears in the recipients' GPS list (grey until saved; the player double-clicks to keep it). Unsent marks are retried every coordination tick, e.g. after a Broadcast Controller is added. Without one, marks stay only as strings on the quota LCD and Catalog page.
+- Choosing a GPS for flight/jump is left to the later GPS manager; the menu only toggles the catalog and lists marks. There is no delete command; ores found while the catalog was off are not backfilled.
+
+## 12. Settings & Custom Data (`AMSM/Domain/Settings.cs` → `SyncCustomData`)
+- Header: `[AMSM: <Me.EntityId> ]` above logical sections `[AMSM Comms]`, `[AMSM Scan & Job]`, `[AMSM Docking]`, `[AMSM Tags]`, `[AMSM Display]`, `[AMSM Quotas]`, `[AMSM Catalog]` (automatically migrates legacy `[AMSM]` and `[Tags]` keys on recompile/reload).
 - On recompile or `reload`, snapshots existing INI, preserves player-changed values from owned sections, removes old AMSM header/sections, and rewrites fresh sections in canonical order (adding new keys automatically) while preserving foreign scripts' INI sections (or non-INI text after `---`). Syntax errors in owned INI set `BadCustomData` without overwriting Custom Data.
-ScanRange 2000, MaxChargeDist 5000, MaxDepth 10, StandoffDist 16, TxTicks 12, BeaconIntervalTicks 75, MotherClearanceMargin 18.
 
-## 6. Persistence
-`Save()` to Storage (`Program.cs` → `Save`/`LoadStorage`): lidar target (`MotherLidar.Serialize`, `T|…` line) and worker registry.
+| Section | Key | Default |
+|---|---|---|
+| `AMSM Comms` | `ChannelTag`, `TxTicks`, `BeaconIntervalTicks` | `12`, `75` |
+| `AMSM Scan & Job` | `ScanRange`, `MaxChargeDist`, `MaxDepth`, `StandoffDist` | 2000, 5000, 10, 16 |
+| `AMSM Docking` | `MotherClearanceMargin` | 18 |
+| `AMSM Tags` | `Reference`, `Camera`, `Connector`, `Lcd`, `Sound`, `Quota` | Lcd `[AMS]`, Quota `[AMS Quota]` |
+| `AMSM Display` | `Text Panels` | `false` (sprites) |
+| `AMSM Quotas` | `Stone`, `Iron`, `Nickel`, `Cobalt`, `Magnesium`, `Silicon`, `Silver`, `Gold`, `Platinum`, `Uranium` | `0` (no quota) |
+| `AMSM Catalog` | `Catalog` | `true` |
+| Seat `[AMSM]` | `Menu` (written once as `-1`), `LCD1` (read only) | |
 
-## 7. Mother LCD (`AMSM/Features/Display.cs`)
-Plain text on the PB screen and tagged LCDs. Optional collision danger/caution banner first. Then: header, bad Custom Data warning, alerts, lidar charge and bound camera, surface distance and hit label, max bore depth, the `depth = OreDist - SurfaceDist` tip, and the last action. Then one entry per worker: name, state, return reason, shaft number, depth, ore %, battery %, and H2 % when the miner has hydrogen.
+## 13. Persistence
+`Save()` to Storage (`Program.cs` → `Save`/`LoadStorage`): depth (`D|`), lidar target (`T|`), worker registry, shared shaft plan, job closing (`K|`), job ore mask (`O|`), catalog marks (`G|`), menu surface snapshot (`N|`, `Z|`).

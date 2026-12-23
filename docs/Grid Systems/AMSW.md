@@ -3,7 +3,7 @@
 Behavior reference for the **AMSW (worker)** script (worker PB, `AMSW/`). Describes what the code does **now**, not plans or style rules (see `policies/logic-docs.md`). Other Grid Systems scripts have their own file in this folder.
 
 - Repo: `Lunatricky/SE-script-GridSystems` (`C:\Users\[UserName]\source\repos\Grid Systems`)
-- Written against commit: **f77a72d** (main)
+- Written against commit: **655e67f** (`feature/ams-feature-creep`)
 - Shared code used: `Shared/` (`AmsProtocol.cs`, `FlightMath.cs`, `RepeatIgcSender.cs`). Every IGC send goes through `RepeatIgcSender` and repeats for `TxTicks` (12) consecutive ticks; receivers dedup.
 
 ## 1. Commands
@@ -14,7 +14,10 @@ Behavior reference for the **AMSW (worker)** script (worker PB, `AMSW/`). Descri
 (`AMSW/Domain/Blocks.cs` → `Scan`, `ClassifyConnectors`, `IsStoneSorter`): ejector connectors = connectors matching `EjectorTag`; if none, any connector with ThrowOut on, name containing *eject*/*stone*/*poop*, or CollectAll while unconnected and not the saved dock connector. Others are dock candidates (saved ID > connected > first). Stone sorters = Whitelist sorters whose filter has Ore/Stone. Ejectors are not counted as storage for fill % (`InventoryTracker`). Also computes drill center, drill spacing/packing (`ComputeDrillSpacing`) and sensor boxes (`ComputeBoundsAndSensor`).
 
 ## 3. Jobs from the mother
-- Worker receives job → `BeginJob(hit, dir, standoff, maxDepth, motherUp)` (`MiningOps.cs`). A `mine` from AMSM to a docked worker with a saved job resumes it (no resume command on AMSW; `TickDockedResume` waits for resume thresholds, then 2 s for sorters, then `BeginUndock`).
+- Worker receives `JOB` → `BeginJob(...)` (`MiningOps.cs`). The mother runs one job at a time and owns the shared shaft plan; the `JOB` tail gives this worker its assigned shaft (q, r, index), the plan spacing/packing, ore depth hints, its hover spot and lane, and the share flag. A `JOB` without a shaft makes the worker wait at its hover spot ("Waiting for shaft"). Later shafts arrive as `SHF`.
+- After each shaft the worker reports `SRES` (job, shaft, q, r, expand = shaft had ore and was not mostly stone, ore start/end depths, safe standoff) and waits for the next `SHF`. If the mother has not been heard for 600 ticks while waiting, it returns to dock.
+- `END` from the mother ends the job: stay = 1 → dock and stay docked (one miner per connector); stay = 0 → back out if needed and hold at its hover spot beside the mother (shared connectors).
+- The worker reports its drill head spacing, packing, hover clearance and radius so the mother can size the plan and hover spots. A `mine` from AMSM to a docked worker with a saved job resumes it (no resume command on AMSW; `TickDockedResume` waits for resume thresholds, then 2 s for sorters, then `BeginUndock`).
 
 ## 4. Worker states (`AMSW/Enums/Kinds.cs`, `AMSW/Program.cs` → `StepStateMachine`)
 Idle, Docked, Undocking, TransitToStandoff, AlignDigVector, BoringToOre, MiningOre, EjectingStone, BackingOut, RequestingDock, TransitToMother, ApproachingConnector, ShadowingMother, FinalDocking, Stopped.
@@ -23,7 +26,7 @@ RTB reasons: CargoFull, VeinExhausted, NoOreFound, LowBattery, LowH2, Damaged, R
 
 ## 5. Shaft plan (`AMSW/Domain/VeinPlanner.cs`)
 - Grid of shafts around the hit on a plane normal to **DigDir**; axes from the mother's Up (`SetMotherUp`/`ComputeAxes`) so orientation and `UpAxis` are consistent. Rect or hex packing from drill head shape; `ShaftSpacingOverride` overrides.
-- `ReportCurrentShaftResult(foundOre)`: ore → adds unvisited neighbours within 3 cells to the frontier. `TrySelectNextShaft`: nearest to origin then to current; stops at `MaxShafts` (19).
+- The worker no longer plans shafts itself: it keeps only the dig frame and its current assigned shaft (`Assign(q, r, index)`). The mother decides the next shaft and grows the plan from `SRES` results, with no `MaxShafts` and no 3-cell limit.
 - Entry of each shaft = `CurrentEntryPos()` (entry plane); depth = dot(drillCenter − entry, DigDir). `NoteOreDepth` records ore depths (MinOreStartDepth used for clearing).
 
 ## 6. Shaft lock and recovery (`MiningOps.cs` → `TickShaftMotion`)
@@ -56,18 +59,24 @@ Drill center flies on the line entry + DigDir·d with forward = DigDir and up = 
   - Stops early if ejector volume drops or empties. After 3 failed cycles, falls back: drills still ≥ 95% → RTB CargoFull, otherwise resume mining.
 
 ## 11. Backout, skip, RTB
-- `TickBackingOut`: drills off; hull-clearance sensor box; reverse along the line at `BackoutSpeed` 3 while rock detected, then 1.5 m margin at ≤ 2 m/s, then 12 clear ticks. Then: RTB pending → `BeginRequestDock`; else report shaft, no ore in whole vein → RTB NoOreFound; next shaft → lateral hop (TransitToStandoff); none → RTB VeinExhausted.
+- `TickBackingOut`: drills off; hull-clearance sensor box; reverse along the line at `BackoutSpeed` 3 while rock detected, then 1.5 m margin at ≤ 2 m/s, then 12 clear ticks. Then: RTB pending → `BeginRequestDock`; else report shaft, no ore in whole vein → RTB NoOreFound; next assigned shaft → lateral hop (TransitToStandoff); no shaft assigned yet → hover beside the mother and wait for `SHF`; job ended → see `END` above.
 - `SkipCurrentShaft`: only in states 3–7 with a plan; 180-tick cooldown; drills off, notes ore depth, → BackingOut.
 - `CheckSafetyRtb`: critical damage, battery ≤ `LowBattPct` 20, H2 ≤ `LowH2Pct` 20.
 - `TriggerRtb`: resumable reasons keep the job (resume shaft + depth); VeinExhausted/NoOreFound clear it. Inside a tunnel → BackingOut first, else RequestingDock. `ShouldBackoutOnRecall`: in shaft states, rock sensed, or < 45 m from entry.
 
 ## 12. Docking (`AMSW/Features/DockingOps.cs`)
-RequestingDock sends dock request; mother answers with beacons (`OnDockBeaconReceived`). TransitToMother routes around the mother OBB; ShadowingMother holds clearance 40–150 m until the mother is stable (`IsMotherStableForFinalDock`: speed ≤ 12, ang ≤ 0.06, accel ≤ 1.2); FinalDocking then `CompleteDocking` (docked power mode).
+RequestingDock sends dock request (STAT `wantDock` / DREQ) and shows "Waiting for dock clearance"; the mother clears dock requests one at a time (dock queue) and answers cleared workers with beacons (`OnDockBeaconReceived`). TransitToMother routes around the mother OBB; ShadowingMother holds clearance 40–150 m until the mother is stable (`IsMotherStableForFinalDock`: speed ≤ 12, ang ≤ 0.06, accel ≤ 1.2); FinalDocking then `CompleteDocking` (docked power mode).
+
+## 12a. Hover spots, lanes, shared connectors and found ores
+- Hover hold (`EnterHoverHold` / `TickHoldHover`, DockingOps.cs): the worker flies to the mother-assigned hover spot (grid-local, converted with the mother OBB frame) instead of a point over its connector. Near the asteroid (< `AsteroidClearDist`) and more than 22 m from its lane point, it first goes to its lane point, so workers use separate paths. Routes go around the mother OBB.
+- Shared connectors (share flag from `JOB`/`HVR`): a docked worker that is waiting for a shaft and is ready (cargo ≤ `ResumeCargoPct`, battery ≥ `ResumeBattPct`, H2 ≥ `ResumeH2Pct`, sensor OK) undocks and waits at its hover spot, leaving the connector free (`TickShareUnpark`). Without shared connectors it stays docked until it gets a shaft.
+- Low battery/H2 or full cargo still returns the worker to dock (through the mother's dock queue); after recovery it continues the job or goes back to its hover spot.
+- Found ores (`InventoryTracker.NoteFoundOre`): tracks ore kg in drills, cargo and connectors. The first sample after a job start only records what is already aboard; later, an ore that grows by more than 0.5 kg sets its bit. The mask is sent as STAT index 18. Bit order: Stone, Iron, Nickel, Cobalt, Magnesium, Silicon, Silver, Gold, Platinum, Uranium. A worker recompile re-baselines, so ore already aboard is only reported once more of it is mined.
 
 ## 13. Settings & Custom Data (`AMSW/Domain/Settings.cs` → `SyncCustomData`)
 - Header: `[AMSW: <Me.EntityId> ]` above logical sections `[AMSW Comms]`, `[AMSW Transit]`, `[AMSW Mining]`, `[AMSW Safety & Resume]`, `[AMSW Docking]`, and `[AMSW Tags]` (automatically migrates legacy `[AMSW]` and `[Tags]` keys on recompile/reload).
 - On recompile or `reload`, snapshots existing INI, preserves player-changed values from owned sections, removes old AMSW header/sections, and rewrites fresh sections in canonical order (adding new keys automatically) while preserving foreign scripts' INI sections (or non-INI text after `---`). Syntax errors in owned INI set `BadCustomData` without overwriting Custom Data.
-CruiseSpeed 20, OpenSpaceSpeed 80, InsideObbMaxSpeed 3.5, MineSpeed 0.3, RockApproachSpeed 6, ClearSpeed 1.2, ClearMargin 0 (auto), BackoutSpeed 3, ShaftThrustCapPct 25, ShaftMaxAccel 2.5, ApproachDist 50, HoverClearance 25, ShadowMin/MaxClearance 40/150, AsteroidClearDist 150 (metres from the recorded asteroid hit point; beyond it, with the sensor clear and outside the mother OBB, transit may use OpenSpaceSpeed), UndockDist 14, DepleteDist 3, StoneOnlyDist 1.5, MaxStonePct 70, StuckSec 20, DrillFullPct 95, StoneEmptyTicks 20, StoneStallTicks 180, LowBatt/LowH2Pct 20, ResumeCargo/Batt/H2Pct 5/80/80, MaxShafts 19, ShaftSpacingOverride 0, MaxDockMother Speed/AngSpeed/Accel 12/0.06/1.2, MaxBeaconJump 2.5, DockSettleTicks 120, MotherSafetyMargin 5, SensorMargin 4, TxTicks 12.
+CruiseSpeed 20, OpenSpaceSpeed 80, InsideObbMaxSpeed 3.5, MineSpeed 0.3, RockApproachSpeed 6, ClearSpeed 1.2, ClearMargin 0 (auto), BackoutSpeed 3, ShaftThrustCapPct 25, ShaftMaxAccel 2.5, ApproachDist 50, HoverClearance 25, ShadowMin/MaxClearance 40/150, AsteroidClearDist 150 (metres from the recorded asteroid hit point; beyond it, with the sensor clear and outside the mother OBB, transit may use OpenSpaceSpeed), UndockDist 14, DepleteDist 3, StoneOnlyDist 1.5, MaxStonePct 70, StuckSec 20, DrillFullPct 95, StoneEmptyTicks 20, StoneStallTicks 180, LowBatt/LowH2Pct 20, ResumeCargo/Batt/H2Pct 5/80/80, ShaftSpacingOverride 0, MaxDockMother Speed/AngSpeed/Accel 12/0.06/1.2, MaxBeaconJump 2.5, DockSettleTicks 120, MotherSafetyMargin 5, SensorMargin 4, TxTicks 12.
 
 ## 14. Persistence
 `Save()` to Storage (`Program.cs` → `Save`/`LoadStorage`): state, job, vein plan (`VeinPlanner.Serialize`), dock connector ID and resume data; a job stays saved after resumable RTBs.
