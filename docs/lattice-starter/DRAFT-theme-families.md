@@ -135,3 +135,38 @@ Suppose `index.db` contains these repeated seeds across photo drives:
 3. **Year-bearing folders vs. Date-split**: should `Christmas 2019` / `Christmas 2021` default to grouping under one `Christmas` family (letting Lattice's Year lane separate the years), or should `YYYYMMDD`-prefixed folders still trigger separate Time + Place split proposals?
 4. **Deleting an existing theme**: should `Del` / Delete act immediately with an **Undo** toast (no modal), or ask for confirmation when the theme is pinned or has custom lane orders?
 5. **Custom global synonym packs**: is per-theme synonym editing enough, or should Settings also allow user-defined global synonym packs beyond the 3 built-in ones?
+
+---
+
+## 7. Decisions from review (2026-12-23)
+
+These record Daniel's review of this draft. They are still proposals until the organizer is built.
+
+### Theme chip actions
+- Right-clicking a theme on the Themes bar opens a menu: Open, Rename, Pin or Unpin, Change dimension, Merge into…, Split folders…, Add to group, and Delete.
+
+### Pinned themes
+- Pinned themes on the Themes bar use a different outline. No pin icon.
+
+### Theme groups
+- Users can collect several different themes into a named, collapsible group, like a browser tab group. This is an extra layer of organization on top of the seven dimensions (source, people, places, time, work, unsorted, hidden).
+- Still open: whether one theme can belong to more than one group.
+
+### Themes bar layout
+- The Themes bar becomes a grid of equal cells with centered names.
+- Up to four themes form one 2×2 matrix. Beyond four, further themes form additional 2×2 matrices stacked in depth.
+- Moving between layers animates the current 2×2 layer back and the next 2×2 layer forward, giving the impression of a 3D matrix.
+- Long path-style names show the last folder name in the cell, with the full path on hover.
+
+### Story mode
+- The first step of theme creation explains what a theme is, using one simple example.
+
+### Naming a theme
+- Keep the name **Themes**. A **family** is a suggested set of alternate names that become one theme. A **group** is a user-made collection of several different themes.
+- Suggested theme names use a dictionary of strong topic words (for example Christmas, vacation, birthday). When a strong word is present, it becomes the theme name.
+- Parts that usually differ inside one theme are skipped when choosing the name, such as dates, years, "backup", and "fotos".
+- If no strong word is present, the shared name left after skipping those parts is used.
+
+### Opening a theme
+- Opening a theme shows its folders immediately. The current extra step, where a lane shows only the folder count and the user must click that count to see the folders, is removed.
+
