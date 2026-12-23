@@ -1,4 +1,4 @@
-﻿# Flight Systems (6 Dec 2026)
+# Flight Systems (6 Dec 2026)
 
 Reply by section and number. Cross-script items (VS 2022, unpushed commits, seat restore, gyro, scratch folders, policy edits) are in `Shared.md`.
 
@@ -73,7 +73,7 @@ Covered in C. Seat and gyro tests are in B and in `Shared.md`.
 
 ## E. Ideas parked for later
 
-None of your own that are Flight Systems only, unless you want something from the other files brought here.
+- **Organize Custom Data sections and menu pages by matching logical topics**: Reorganize Flight Systems' Custom Data sections by logic/topic (rather than broad catch-all groups like `Toggles` / `Params`) and align its in-game menu pages to use those same topics, migrating existing player values cleanly on recompile.
 
 ## F. Done since last list
 

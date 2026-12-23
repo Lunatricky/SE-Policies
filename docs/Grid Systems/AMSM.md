@@ -3,7 +3,7 @@
 Behavior reference for the **AMSM (mothership)** script (mothership PB, `AMSM/`). Describes what the code does **now**, not plans or style rules (see `policies/logic-docs.md`). Other Grid Systems scripts have their own file in this folder.
 
 - Repo: `Lunatricky/SE-script-GridSystems` (`C:\Users\[UserName]\source\repos\Grid Systems`)
-- Written against commit: **c86fea9** (main)
+- Written against commit: **f77a72d** (main)
 - Shared code used: `Shared/` (`AmsProtocol.cs`, `FlightMath.cs`, `RepeatIgcSender.cs`). Every IGC send goes through `RepeatIgcSender` and repeats for `TxTicks` (12) consecutive ticks; receivers dedup.
 
 ## 1. Commands
@@ -35,7 +35,7 @@ Behavior reference for the **AMSM (mothership)** script (mothership PB, `AMSM/`)
 - `skip` targets only workers in state codes 3–7 (TransitToStandoff…EjectingStone).
 
 ## 5. Settings & Custom Data (`AMSM/Domain/Settings.cs` → `SyncCustomData`)
-- Header: `[AMSM: <Me.EntityId> ]` above sections `[AMSM]` and `[AMSM Tags]` (migrates legacy `[Tags]` keys if `[AMSM]` was present).
+- Header: `[AMSM: <Me.EntityId> ]` above logical sections `[AMSM Comms]`, `[AMSM Scan & Job]`, `[AMSM Docking]`, and `[AMSM Tags]` (automatically migrates legacy `[AMSM]` and `[Tags]` keys on recompile/reload).
 - On recompile or `reload`, snapshots existing INI, preserves player-changed values from owned sections, removes old AMSM header/sections, and rewrites fresh sections in canonical order (adding new keys automatically) while preserving foreign scripts' INI sections (or non-INI text after `---`). Syntax errors in owned INI set `BadCustomData` without overwriting Custom Data.
 ScanRange 2000, MaxChargeDist 5000, MaxDepth 10, StandoffDist 16, TxTicks 12, BeaconIntervalTicks 75, MotherClearanceMargin 18.
 
