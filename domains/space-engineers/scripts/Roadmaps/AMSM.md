@@ -4,7 +4,7 @@ Roadmap for the AMS mothership script. Work is on branch `feature/ams-feature-cr
 
 ## A. Agreed next work
 
-1. **Mother LCD.** General info on top in cards, like the missile MotherShip sprites. Workers in a grid of cards underneath, with the same look and feel. Daniel wants to revise the current LCD contents first.
+1. **Mother LCD.** General info on top in cards, like the missile MotherShip sprites. Workers in a grid of cards underneath, with the same look and feel. Remove Lidar, Tip and Max Bore Depth. Show the % of the current job.
 2. **Mother menu.** Missile MotherShip tile layout. A few limited colour palettes later is acceptable. The `menu` argument switches the LCD to the menu; otherwise the LCD shows the info.
 3. **LCD rendering.** Sprites by default. An FS-style `Text Panels` toggle switches to plain text.
 4. **Ore quotas.** Predicted ingots on a separate LCD, editable from the menu. Reaching a quota stops the job.
@@ -19,12 +19,13 @@ Roadmap for the AMS mothership script. Work is on branch `feature/ams-feature-cr
 1. **GPS choice.** Should the mother menu choose a GPS, or should that stay with the later GPS manager?
    > Reply:
 
-2. **LCD contents.** Waiting on Daniel's revision of the current mother LCD contents.
+2. **One job or several.** Whether the mother runs only one job at a time, or allows either concurrent jobs or concurrent workers but not both.
    > Reply:
 
 ## C. Later
 
 1. **Long-term parking.** A separate parking script on the mother plans hangar routes, and AMSW follows the waypoints.
 2. **GPS manager.** Set jump drive distance to the distance between the GPS and the grid, aim the ship at the GPS, and leave the player to do a blind jump.
+
 
 
