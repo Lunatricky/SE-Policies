@@ -3,7 +3,7 @@
 Behavior reference for the AMS mining scripts. Describes what the code does **now**, not plans or style rules (see `policies/logic-docs.md`).
 
 - Repo: `Lunatricky/SE-script-GridSystems` (`C:\Users\[UserName]\source\repos\Grid Systems`)
-- Written against commit: **6dff803** (main)
+- Written against commit: **a6cd846** (main)
 - Scripts: **AMSM** (mothership PB, `AMSM/`), **AMSW** (worker PB, `AMSW/`), shared code in `Shared/` (`AmsProtocol.cs`, `FlightMath.cs`, `RepeatIgcSender.cs`).
 
 ## 1. Commands
@@ -71,7 +71,10 @@ Only when the vein already has a known ore start depth and this shaft has no ore
 - Ejector connectors enabled throughout boring/mining (only Enabled toggled).
 - Drill fill ≥ `DrillFullPct` 95: with ejectors → EjectingStone (drills off); without → RTB CargoFull.
 - EjectingStone: holds drill center still on the shaft centerline (low thrust cap). Ejector volume 0 counts `EjectorEmptyTicks`; non-zero unchanged volume counts `EjectorStallTicks`. Drained (≥ `StoneEmptyTicks` 20) or stalled (≥ `StoneStallTicks` 180 ≈ 3 s): if drills still ≥ 95% → RTB CargoFull, else return to previous state (Boring/Mining).
-- Blocked ejectors are not checked while drills are below 95%. There is **no back-and-forth movement** for blocked ejectors.
+- Blocked-ejector shuffle (`StartEjectShuffle`, `ResetEjectShuffle`): axial back-and-forth only, on the shaft centerline with orientation locked (never lateral). Pulls back 1.5 m along -DigDir first, then returns forward only to the anchor depth. 1.5 m at 1.2 m/s, up to 3 cycles. Status note: `Ejector shuffle 1/3`.
+  - In EjectingStone: triggers when `EjectorStallTicks` ≥ `StoneStallTicks` 180 (~3 s).
+  - During active digging (drills below 95%): after max(StoneStallTicks×2, 360) ticks (~6 s) of sustained stall, enters EjectingStone and shuffles; 30 s cooldown (1800 ticks) after a shuffle.
+  - Stops early if ejector volume drops or empties. After 3 failed cycles, falls back: drills still ≥ 95% → RTB CargoFull, otherwise resume mining.
 
 ## 12. Backout, skip, RTB
 - `TickBackingOut`: drills off; hull-clearance sensor box; reverse along the line at `BackoutSpeed` 3 while rock detected, then 1.5 m margin at ≤ 2 m/s, then 12 clear ticks. Then: RTB pending → `BeginRequestDock`; else report shaft, no ore in whole vein → RTB NoOreFound; next shaft → lateral hop (TransitToStandoff); none → RTB VeinExhausted.
