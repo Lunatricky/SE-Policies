@@ -1,6 +1,6 @@
 # AMSM (23 Dec 2026)
 
-Roadmap for the AMS mothership script. Work is on branch `feature/ams-feature-creep` (Grid Systems commits `761b0fc`, `655e67f`). Reply by section and number.
+Roadmap for the AMS mothership script. Work is on branch `feature/ams-feature-creep` (Grid Systems commits `761b0fc`, `655e67f`, `4850ef5`). Reply by section and number.
 
 ## A. Done on feature/ams-feature-creep
 
@@ -18,6 +18,9 @@ Roadmap for the AMS mothership script. Work is on branch `feature/ams-feature-cr
 12. **Refuel queue.** Low fuel still sends a worker to dock and refuel, then back to its hover spot. Workers tell the mother they want to dock, and the mother clears them one at a time so they don't all dock at once.
 13. **One job at a time.** The mother runs one job at a time, with several workers on that job.
 14. **GPS choice.** Left to the later GPS manager. The mother menu does not choose a GPS.
+15. **Hover command.** `hover` or `hover <name>` sends loose, stopped and shared-dock workers to their hover spots and holds them there until mine, recall, stop, dock or reset. Workers in a shaft or docking are left alone; a worker alone on its own dock stays docked. Also on the menu Job page.
+16. **Emergency connectors.** Overflow connectors marked by the exact Custom Data line `[AMS Emergency]` (`[AMSM Tags]` key `Emergency`). The menu Docking page lists the connectors and toggles the tag on each, or the line can be added by hand. They are not counted as regular docks.
+17. **Emergency command.** `emergency` turns the overflow connectors on and recalls all workers home so they can reach safety; overflow connectors are only granted when no regular dock is free. Combat Systems can trigger it with `TryRun("emergency")` when an enemy is detected. `emergency off` (or the Docking page toggle) turns the overflow connectors off again.
 
 ## B. Open
 

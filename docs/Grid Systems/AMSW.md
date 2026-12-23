@@ -3,12 +3,12 @@
 Behavior reference for the **AMSW (worker)** script (worker PB, `AMSW/`). Describes what the code does **now**, not plans or style rules (see `policies/logic-docs.md`). Other Grid Systems scripts have their own file in this folder.
 
 - Repo: `Lunatricky/SE-script-GridSystems` (`C:\Users\[UserName]\source\repos\Grid Systems`)
-- Written against commit: **655e67f** (`feature/ams-feature-creep`)
+- Written against commit: **4850ef5** (`feature/ams-feature-creep`)
 - Shared code used: `Shared/` (`AmsProtocol.cs`, `FlightMath.cs`, `RepeatIgcSender.cs`). Every IGC send goes through `RepeatIgcSender` and repeats for `TxTicks` (12) consecutive ticks; receivers dedup.
 
 ## 1. Commands
 (`AMSW/Features/Commands.cs` → `HandleCommand`)
-`stop` (StopAllMotion → Stopped), `skip` (`SkipCurrentShaft`), `recall` (`DoRecall`; ignored if already Docked; if connector connected → Docked), `dock` (RTB ManualDock), `reload`, `reset` (clear saved job, Docked if connected else Idle, re-register), `status`. `stop/recall/dock/reset` also cancel a pending resume. Mother commands arrive over IGC (`AMSW/Features/Comms.cs` → `HandleIgcMessage`).
+`stop` (StopAllMotion → Stopped), `skip` (`SkipCurrentShaft`), `recall` (`DoRecall`; ignored if already Docked; if connector connected → Docked), `dock` (RTB ManualDock), `reload`, `reset` (clear saved job, Docked if connected else Idle, re-register), `status`. `stop/recall/dock/reset` also cancel a pending resume and a commanded hover hold. Mother commands arrive over IGC (`AMSW/Features/Comms.cs` → `HandleIgcMessage`).
 
 ## 2. Block detection
 (`AMSW/Domain/Blocks.cs` → `Scan`, `ClassifyConnectors`, `IsStoneSorter`): ejector connectors = connectors matching `EjectorTag`; if none, any connector with ThrowOut on, name containing *eject*/*stone*/*poop*, or CollectAll while unconnected and not the saved dock connector. Others are dock candidates (saved ID > connected > first). Stone sorters = Whitelist sorters whose filter has Ore/Stone. Ejectors are not counted as storage for fill % (`InventoryTracker`). Also computes drill center, drill spacing/packing (`ComputeDrillSpacing`) and sensor boxes (`ComputeBoundsAndSensor`).
@@ -71,6 +71,8 @@ RequestingDock sends dock request (STAT `wantDock` / DREQ) and shows "Waiting fo
 - Hover hold (`EnterHoverHold` / `TickHoldHover`, DockingOps.cs): the worker flies to the mother-assigned hover spot (grid-local, converted with the mother OBB frame) instead of a point over its connector. Near the asteroid (< `AsteroidClearDist`) and more than 22 m from its lane point, it first goes to its lane point, so workers use separate paths. Routes go around the mother OBB.
 - Shared connectors (share flag from `JOB`/`HVR`): a docked worker that is waiting for a shaft and is ready (cargo ≤ `ResumeCargoPct`, battery ≥ `ResumeBattPct`, H2 ≥ `ResumeH2Pct`, sensor OK) undocks and waits at its hover spot, leaving the connector free (`TickShareUnpark`). Without shared connectors it stays docked until it gets a shaft.
 - Low battery/H2 or full cargo still returns the worker to dock (through the mother's dock queue); after recovery it continues the job or goes back to its hover spot.
+- Commanded hover (mother `hover`): an `HVR` with hold = 1 (`Comms.cs` → `ApplyHover`; the message also records the mother as heard via `NoteMotherRx`) makes the worker hold at its assigned hover spot (`Holding hover`). The extra fields carry the mother grid frame, used when the worker has no job. A docked, connected worker undocks first if its sensor is OK, otherwise it stays and shows `Need Sensor`. Ignored while the worker is undocking through shaft work, requesting or approaching a dock, or shadowing to dock, and for 20 ticks after a local stop, recall, dock or reset. While held, `SHF` and an `END` stay = 0 are ignored; a new `JOB`, `RCL`, `STP`, a dock request, or local stop/recall/dock/reset ends the hold.
+- Emergency docks: a dock grant for an emergency overflow connector on the mother is docked like any other beacon.
 - Found ores (`InventoryTracker.NoteFoundOre`): tracks ore kg in drills, cargo and connectors. The first sample after a job start only records what is already aboard; later, an ore that grows by more than 0.5 kg sets its bit. The mask is sent as STAT index 18. Bit order: Stone, Iron, Nickel, Cobalt, Magnesium, Silicon, Silver, Gold, Platinum, Uranium. A worker recompile re-baselines, so ore already aboard is only reported once more of it is mined.
 
 ## 13. Settings & Custom Data (`AMSW/Domain/Settings.cs` → `SyncCustomData`)

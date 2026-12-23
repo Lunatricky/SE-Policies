@@ -1,6 +1,6 @@
 # AMSW (23 Dec 2026)
 
-Roadmap for the AMS worker script. Work is on branch `feature/ams-feature-creep` (Grid Systems commits `761b0fc`, `655e67f`). Reply by section and number.
+Roadmap for the AMS worker script. Work is on branch `feature/ams-feature-creep` (Grid Systems commits `761b0fc`, `655e67f`, `4850ef5`). Reply by section and number.
 
 ## A. Done on feature/ams-feature-creep
 
@@ -9,6 +9,8 @@ Roadmap for the AMS worker script. Work is on branch `feature/ams-feature-creep`
 3. **Concurrent mining.** Work the shaft the mother assigns from its shared shaft plan and report each shaft result. Use the miner's own hover spot and lane beside the mother so workers don't collide.
 4. **Refuel queue.** Low fuel still docks to refuel, then returns to the hover spot. The worker asks the mother for dock clearance and waits in a queue.
 5. **Found ores.** Report ores found in the miner's inventory to the mother, so the mother LCD shows ore types as soon as they are found.
+6. **Commanded hover.** When the mother sends `hover`, fly to the assigned hover spot and hold there (undocking first if docked and the sensor is OK) until a new job, recall, stop, dock or reset. Workers busy in a shaft or docking ignore it.
+7. **Emergency docks.** Dock at an emergency overflow connector the mother grants during an emergency like any other dock.
 
 ## B. Open
 
