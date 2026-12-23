@@ -107,4 +107,11 @@ Behavior reference for **Lattice** (multi-dimensional file explorer). Describes 
 - **AppPrefs** (`app_prefs_get` / `app_prefs_set`): `recovery_retention_days` (clamped 1–3650), `recovery_cap_bytes` (`0` = 10% of volume), `log_retention_days` (1–3650), `confirm_delete`, `autoplay_quick_view`, `allow_running_programs` (off by default), `always_show_tab_bar` (off by default).
 - **Other settings**: copy hash verification (`verify_copies_get`/`set`), performance mode (`perf_mode_get`/`set`), show context files (`show_context_files_get`/`set`), thumbnail cache cap (`cache_set_cap`, `cache_clear`), index roots & schedule.
 - **Session** (`session_load` / `session_save`): persists `SessionDocument` (theme mode, hidden-by-theme JSON, windows/tabs).
-- **Tray & shutdown** (`tray.rs`, `app_hide_to_tray`, `app_pause_and_quit`): tray tooltip switches between `"Lattice"` (`TRAY_IDLE`) and `"Lattice — tasks running in background"` (`TRAY_BUSY`). Pause-and-quit records interrupted jobs as `paused on exit` so startup recovery can resume them.
+- **Close behavior** (`app/src-tauri/src/windows.rs` → `decide_close_request`, `on_close_requested`, `should_keep_running`):
+  - Secondary windows (`visible_windows > 1`) close on their own.
+  - Closing the last visible window while tasks are active opens the close confirmation dialog (`lattice://close-requested`, `CloseConfirmModal.tsx`) offering **Hide to tray** or **Pause & Quit**.
+  - Closing the last visible window when idle checks `minimize_to_tray_on_close` (defaults to `false`): hides to the tray when enabled, otherwise exits the app (backend and tray included).
+- **Tray & shutdown** (`app/src-tauri/src/tray.rs` → `install_desktop`, `tray_click_opens`, `app_hide_to_tray`, `app_pause_and_quit`; `windows::show_and_focus_main_window`):
+  - Single left-click (`MouseButton::Left` up) or left double-click shows, unminimizes, and focuses the main window.
+  - Right-click menu (`show_menu_on_left_click(false)`): **Open Lattice** (`tray-open`) and **Pause & Quit** (`tray-pause-quit`).
+  - Tooltip switches between `"Lattice"` (`TRAY_IDLE`) and `"Lattice — tasks running in background"` (`TRAY_BUSY`). Pause-and-quit records interrupted jobs as `paused on exit` so startup recovery can resume them.

@@ -16,3 +16,4 @@ Every project keeps a **logic file**: a concise description of how the software 
 2. Any change that alters behavior updates that script's logic file in the same pass (and its commit line). A pass isn't done until it is updated.
 3. Write only what the code does. Don't document intended or unverified behavior; mark unsure items.
 4. Create the file the first time a bot needs to explain or change a project that has none.
+5. Whenever a behavior detail comes up in discussion and is missing from the project's logic file, add it to the logic file as you go (after verifying against the code).
