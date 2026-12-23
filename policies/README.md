@@ -24,5 +24,6 @@ Order of precedence: **project safety docs > project rules and docs > domain rul
 | [`definition-of-done.md`](definition-of-done.md) | When a pass or task really counts as done |
 | [`security-and-safety.md`](security-and-safety.md) | Least privilege, no shelling out with user input, secrets, safe file operations, Docker isolation |
 | [`async-performance.md`](async-performance.md) | Responsive UI, cancellation, priorities, bounded caches, throttling, virtualization |
+| [logic-docs.md](logic-docs.md) | Per-project LOGIC.md behavior reference in docs/, updated with every behavior change |
 
 UI rules live in [`../domains/frontend/ui-design.md`](../domains/frontend/ui-design.md). Keep `policies/` concise — add a rule here only when it applies to most projects.
