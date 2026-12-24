@@ -3,7 +3,7 @@
 Behavior reference for the **AMSM (mothership)** script (mothership PB, `AMSM/`). Describes what the code does **now**, not plans or style rules (see `policies/logic-docs.md`). Other Grid Systems scripts have their own file in this folder.
 
 - Repo: `Lunatricky/SE-script-GridSystems` (`C:\Users\[UserName]\source\repos\Grid Systems`)
-- Written against commit: **4850ef5** (`feature/ams-feature-creep`)
+- Written against commit: **a59ce66** (`feature/ams-feature-creep`)
 - Shared code used: `Shared/` (`AmsProtocol.cs`, `FlightMath.cs`, `RepeatIgcSender.cs`). Every IGC send goes through `RepeatIgcSender` and repeats for `TxTicks` (12) consecutive ticks; receivers dedup.
 
 ## 1. Commands
@@ -85,6 +85,7 @@ Behavior reference for the **AMSM (mothership)** script (mothership PB, `AMSM/`)
 - Hold: a spare controller (cockpit preferred, else remote) is made Main Cockpit, which locks the seated player's input. Control thrusters and gyros are not touched; a controller that is already main is left alone. Main is cleared only on the block the script set, after the menu is closed and movement/roll are released.
 - Pages (missile-style tiles, by Custom Data topic): **Job** (scan, mine, recall, stop, hover, emergency; depth, standoff, scan range), **Quotas** (each ore, have / quota; left/right change by the step, apply cycles the step 1k → 10k → 100k → 1M), **Catalog** (catalog on/off, list of marked veins as GPS strings), **Comms** (channel, Tx ticks, beacon interval), **Docking** (clearance; `Emergency` on/off toggle, which runs `emergency` / `emergency off`; one row per connector on the construct showing `emergency` or `off`, apply or left/right adds or removes the exact `EmergencyTag` line in that connector's Custom Data, like the Flight Systems docking trigger tag, leaving the rest of the Custom Data alone), **Tags** (read-only, includes `Emergency`), **Display** (Text Panels).
 - Menu edits are written to Custom Data (`MotherSettings.Store`), keeping other keys and foreign sections.
+- Controls: the PB arguments `up` `down` `left` `right` `apply` `back` `page` still work. While the menu is open the seated player can also use seat keys, matching Flight Systems (dead zone 0.1 on the menu seat, `ReadMenuKeys`): **W/S** move the row up/down (wraps), **A/D** adjust left/right, **Space** applies, **E** next page and **Q** previous page (both wrap; Q from the first page opens the last page and never closes), **C** back (previous page, closes on the first page). W/S/A/D repeat while held after an input lock of about 11 ticks; Space/C/Q/E fire once per press (rising edge, sampled every tick). C already held when the menu opens does not close it. While the menu is open AMSM runs at Update1 so short presses are not missed. The text and sprite menu footer hint reads `W/S row  A/D set  Space ok  Q/E page  C back`.
 
 ## 10. Ore quotas (`AMSM/Features/Quotas.cs`)
 - Per-ore quotas in ingots in `[AMSM Quotas]`; 0 = no quota. Editable in Custom Data or on the menu Quotas page.
