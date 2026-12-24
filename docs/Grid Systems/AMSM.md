@@ -3,7 +3,7 @@
 Behavior reference for the **AMSM (mothership)** script (mothership PB, `AMSM/`). Describes what the code does **now**, not plans or style rules (see `policies/logic-docs.md`). Other Grid Systems scripts have their own file in this folder.
 
 - Repo: `Lunatricky/SE-script-GridSystems` (`C:\Users\[UserName]\source\repos\Grid Systems`)
-- Written against commit: **a59ce66** (`feature/ams-feature-creep`)
+- Written against commit: **e83e8ac** (`feature/ams-feature-creep`)
 - Shared code used: `Shared/` (`AmsProtocol.cs`, `FlightMath.cs`, `RepeatIgcSender.cs`). Every IGC send goes through `RepeatIgcSender` and repeats for `TxTicks` (12) consecutive ticks; receivers dedup.
 
 ## 1. Commands
@@ -28,7 +28,9 @@ Behavior reference for the **AMSM (mothership)** script (mothership PB, `AMSM/`)
 
 ## 2. Block detection
 (`AMSM/Domain/Blocks.cs` → `Scan`): blocks filtered by `IsSameConstructAs(me)`, so cameras on rotor/hinge/piston subgrids count; docked grids don't. Cameras go through `CameraTag` filter, then `PickCamera`: first working camera named *LIDAR* > active camera > camera most parallel to the controller (dot > 0.7) > first working > first. Missing camera/controller/connector → alert `NO CAMERA` / `NO CONTROLLER` / `NO CONNECTOR`. `NO CONNECTOR` is not raised when only emergency connectors exist.
-- Connectors: `AllConnectors` keeps every connector on the construct. After the `ConnectorTag` filter, connectors whose Custom Data has the exact line `EmergencyTag` (default `[AMS Emergency]`, case-insensitive whole line) are moved to `Emergency` and removed from `Connectors`, so they are not regular docks and do not count for shared connectors (`ShareConnectors`). A tagged connector outside the `ConnectorTag` filter is still an emergency connector.
+- Connectors have an explicit role, set by exact Custom Data lines (case-insensitive whole line) on the connector: **job** = the `Connector` tag line (default `[AMS Dock]`), **emergency** = the `EmergencyTag` line (default `[AMS Emergency]`), **off** = neither. Untagged connectors are off and are never used by AMSM. There is no auto-grab: a blank `Connector` tag in the PB Custom Data is rewritten to `[AMS Dock]`, and if the job tag equals the emergency tag the job tag falls back to `[AMS Dock]` (or `[AMS Job]`). If a connector has both lines, emergency wins.
+- `AllConnectors` keeps every main-grid (`Me.CubeGrid`) connector for the Docking menu. `Connectors` holds only job connectors (regular docks); `Emergency` holds only emergency connectors, which are overflow docks and do not count for shared connectors (`ShareConnectors`). `ConstructConnectors` (every connector on the construct, subgrids included) is used to see whether a worker is docked anywhere, whatever the connector's role, and to capture its dock frame for launch and undock.
+- With no job connector assigned, the old `NO CONNECTOR` alert is replaced by the `NO JOB DOCK` warning (see 8).
 - Text panels tagged `LcdTag` (default `[AMS]`) are info LCDs. Text panels tagged `QuotaTag` (default `[AMS Quota]`) are quota/catalog LCDs (checked first).
 - All ship controllers are kept for the menu (seat lookup and spare main seat).
 - Broadcast controllers (also on subgrids) are kept for ore catalog GPS (see 11).
@@ -41,6 +43,8 @@ Behavior reference for the **AMSM (mothership)** script (mothership PB, `AMSM/`)
 ## 4. One job, shared shaft plan (`AMSM/Domain/ShaftPlan.cs`, `AMSM/Features/MiningCoord.cs`)
 - The mother runs **one job at a time** with any number of workers on it. `mine` starts a job (`_plan.Begin`) from the lidar hit, DigDir and up hint, or launches more ready workers onto the running job if the lidar target is the same.
 - The mother owns the shaft plan: a lattice of shaft cells (q, r) around the hit on the plane normal to DigDir. Spacing = the largest drill head spacing reported by seen workers; hex packing only if every reporting head is hex. A worker whose head is larger than the plan spacing, or rectangular on a hex job, is held off the job (`HeadExcluded`, shown as "held").
+- Multi-worker launch: every `mine` (new job or adding workers to the running job) first runs `SeedShaftsForReady`, which counts ready workers plus workers that already own a shaft and calls `ShaftPlan.SeedForWorkers`. If fewer shafts are open or assigned than that count, shafts around (0,0) are opened ring by ring on the job lattice (hex rings or rectangular rings) until there is one per worker, so worker #1 gets (0,0), #2 the next neighbour, and so on, and all start at once. Cells already queued, assigned or dug are skipped, so joins mid-job and resumes never duplicate. The assumption is that the shafts around shaft 1 have ore; a seeded shaft that turns out stone-only reports `SRES` with expand = 0, adds no neighbours, and that worker is given the next open shaft as usual. Shafts that find ore expand their neighbours as usual.
+- `ReadyForLaunch`: a worker docked on any connector of the construct (job, emergency, off, or on a subgrid) launches when its state is docked/idle/stopped (0, 1, 14); an undocked loose worker launches in state 0 or 14; commanded-hover workers as before.
 - Shafts are assigned per worker (`TryAssign`); a result with ore that is not mostly stone (`SRES`, `OnShaftResult` → `AcceptResult`) adds the unvisited neighbours with no radius limit. There is no `MaxShafts` and no 3-cell limit: the job ends when no open or assigned shaft remains.
 - Delivery: docked/idle workers that have not had this job get `JOB` (dig frame + tail with spacing, shaft, hover spot, lane, share flag); airborne workers get `SHF` (next shaft). Workers in shaft/return states are not given a new shaft until they are ready.
 - Job end (`FinishJob`): sends `END` to seen workers with stay = 1 when connectors are not shared (workers dock and stay docked), stay = 0 when shared (workers hover beside the mother). The plan is deactivated and the job is "finishing" until no worker is in shaft states.
@@ -50,14 +54,16 @@ Behavior reference for the **AMSM (mothership)** script (mothership PB, `AMSM/`)
 ## 5. Hover spots and lanes (`MiningCoord.cs` → `ComputeWorkerSpot`, `SendHover`)
 - Each registered worker gets a fixed hover slot. Slots alternate right/left of the dig frame, in tiers and rings, and are nudged off connector approach directions so other large ships can still dock.
 - Commanded hover (`hover`): the hold `HVR` also carries the mother grid centre, forward, up and OBB half-extents, so a worker with no job can still place its spot. The mother LCD adds `hover` to a commanded worker's card.
-- The spot is mother-grid-local: bounds centre + direction × (OBB support + worker hover clearance + `MotherClearanceMargin` + miner radius).
+- The spot is mother-grid-local: bounds centre + direction × `HoverDistance`. `HoverDistance` (Custom Data `[AMSM Docking]` `HoverDistance`, default **200 m**, 30–1000, Docking menu `Hover dist` in 10 m steps) is measured from the mother's bounds centre; it is never closer than OBB support + `MotherClearanceMargin` + miner radius. Because slots differ by direction, a larger distance also spreads neighbouring slots further apart.
 - The lane point is on the standoff plane in front of the vein, offset sideways, so each worker has its own path to and from the vein.
 - The frame follows the plan DigDir (or the lidar target), else the controller. Hover data goes in the `JOB` tail and in `HVR`, refreshed every `BeaconIntervalTicks` for airborne workers outside shaft states.
 
 ## 6. Dock queue (`MiningCoord.cs` → `TickDockGrants`, `AMSM/Features/DockBeacon.cs`)
 - A worker that wants to dock reports it (STAT `wantDock`, or DREQ). The mother queues requests by arrival tick and clears the oldest first, one per free connector, so workers do not all dock at once.
 - A free connector is working, not an ejector, not connected, and not already cleared for another worker; connectors whose approach direction is close (dot > 0.72) to a cleared worker's approach are skipped. The worker's own previous connector is preferred.
-- Clearance is revoked if the connector is lost or taken by another grid. Beacons are sent only to cleared workers.
+- Clearance is revoked if the connector is lost, taken by another grid, or its role became off. Beacons are sent only to cleared workers.
+- Dock roles: normal job docking, refuel and `recall` use **job** connectors only. `emergency` uses job connectors first, then emergency connectors. Off/untagged connectors are never granted or offered in a beacon (`IsDockAllowed`).
+- No dock available (none assigned, or all occupied): the waiting worker is not cleared and gets no beacon for an unusable connector. While it is waiting to dock and not cleared (states 9–13), the mother sends it a hold `HVR` every `BeaconIntervalTicks`, so it flies to and holds its spread hover slot around the mother instead of waiting near a dock. When a dock is later cleared for it, the beacon (ready = 1) lets it dock as usual.
 - Low fuel/H2 or full cargo still sends a worker to dock; after refuelling/unloading it returns to its hover spot or next shaft.
 - Emergency connectors (`PickFreeConnector`): regular docks are tried first (the worker's previous regular dock, then any free regular dock). Only while emergency mode is on, and only when no regular dock is free, a free emergency connector is granted (previous emergency dock preferred, then any free one), through the same one-at-a-time queue. While emergency mode is off, a worker whose assigned connector is an emergency connector and is not yet cleared is moved to a free regular dock (`SendDockBeaconNow`).
 
@@ -74,7 +80,7 @@ Behavior reference for the **AMSM (mothership)** script (mothership PB, `AMSM/`)
 - Below: a grid of worker cards (name; state, return reason, held; shaft, depth, ore %, battery, H2; last known position as distance and left/right bearing from the mother controller, report age, and heading L/R when speed > 1 m/s). If not all fit, pages rotate about every 5 s.
 - Text mode shows the same info as lines, plus the collision banner.
 - The cached text is echoed every tick.
-- `Emergency docks: on` is shown under the last action while emergency mode is on; a worker under a commanded hover is marked `hover`.
+- `Emergency docks: on` is shown under the last action while emergency mode is on; a worker under a commanded hover is marked `hover`. When no job connector is assigned, text mode shows `WARN: NO JOB DOCK (set one on Docking menu)` and the sprite Alert card shows `NO JOB DOCK`, so the player knows to set a connector to `job` on the Docking menu.
 - Quota LCDs (plain text): each ore "have / quota" (or `--` when no quota), `Catalog: on/off`, and the catalog GPS strings.
 
 ## 9. Seat menu (`AMSM/Features/Menu.cs`)
@@ -83,7 +89,7 @@ Behavior reference for the **AMSM (mothership)** script (mothership PB, `AMSM/`)
 - Surface: `Menu=-1` (auto) → on blocks with more than one surface, the `LCD1` surface from `[AMSM]`, else an `LCD1` key in another section (e.g. `[Flight Systems]`), else surface 0; single-surface blocks use surface 0. An explicit `Menu` index is used as set; an empty or invalid `Menu` does not take a surface.
 - The chosen surface is snapshotted (content type, font, colours, script, text) and restored on close, seat exit or recompile (snapshot kept in Storage `N|`/`Z|`).
 - Hold: a spare controller (cockpit preferred, else remote) is made Main Cockpit, which locks the seated player's input. Control thrusters and gyros are not touched; a controller that is already main is left alone. Main is cleared only on the block the script set, after the menu is closed and movement/roll are released.
-- Pages (missile-style tiles, by Custom Data topic): **Job** (scan, mine, recall, stop, hover, emergency; depth, standoff, scan range), **Quotas** (each ore, have / quota; left/right change by the step, apply cycles the step 1k → 10k → 100k → 1M), **Catalog** (catalog on/off, list of marked veins as GPS strings), **Comms** (channel, Tx ticks, beacon interval), **Docking** (clearance; `Emergency` on/off toggle, which runs `emergency` / `emergency off`; one row per connector on the construct showing `emergency` or `off`, apply or left/right adds or removes the exact `EmergencyTag` line in that connector's Custom Data, like the Flight Systems docking trigger tag, leaving the rest of the Custom Data alone), **Tags** (read-only, includes `Emergency`), **Display** (Text Panels).
+- Pages (missile-style tiles, by Custom Data topic): **Job** (scan, mine, recall, stop, hover, emergency; depth, standoff, scan range), **Quotas** (each ore, have / quota; left/right change by the step, apply cycles the step 1k → 10k → 100k → 1M), **Catalog** (catalog on/off, list of marked veins as GPS strings), **Comms** (channel, Tx ticks, beacon interval), **Docking** (clearance; hover dist; `Emergency` on/off toggle, which runs `emergency` / `emergency off`; one row per main-grid connector showing its role `off`, `job` or `emerg`. Right or apply cycles off → job → emerg → off, left cycles the other way. The cycle removes both role lines from that connector's Custom Data and then adds the line for the new role, so a connector never keeps both tags and the rest of its Custom Data is left alone), **Tags** (read-only, includes `Emergency`), **Display** (Text Panels).
 - Menu edits are written to Custom Data (`MotherSettings.Store`), keeping other keys and foreign sections.
 - Controls: the PB arguments `up` `down` `left` `right` `apply` `back` `page` still work. While the menu is open the seated player can also use seat keys, matching Flight Systems (dead zone 0.1 on the menu seat, `ReadMenuKeys`): **W/S** move the row up/down (wraps), **A/D** adjust left/right, **Space** applies, **E** next page and **Q** previous page (both wrap; Q from the first page opens the last page and never closes), **C** back (previous page, closes on the first page). W/S/A/D repeat while held after an input lock of about 11 ticks; Space/C/Q/E fire once per press (rising edge, sampled every tick). C already held when the menu opens does not close it. While the menu is open AMSM runs at Update1 so short presses are not missed. The text and sprite menu footer hint reads `W/S row  A/D set  Space ok  Q/E page  C back`.
 
@@ -108,8 +114,8 @@ Behavior reference for the **AMSM (mothership)** script (mothership PB, `AMSM/`)
 |---|---|---|
 | `AMSM Comms` | `ChannelTag`, `TxTicks`, `BeaconIntervalTicks` | `12`, `75` |
 | `AMSM Scan & Job` | `ScanRange`, `MaxChargeDist`, `MaxDepth`, `StandoffDist` | 2000, 5000, 10, 16 |
-| `AMSM Docking` | `MotherClearanceMargin` | 18 |
-| `AMSM Tags` | `Reference`, `Camera`, `Connector`, `Lcd`, `Sound`, `Quota`, `Emergency` | Lcd `[AMS]`, Quota `[AMS Quota]`, Emergency `[AMS Emergency]` |
+| `AMSM Docking` | `MotherClearanceMargin`, `HoverDistance` | 18, 200 |
+| `AMSM Tags` | `Reference`, `Camera`, `Connector`, `Lcd`, `Sound`, `Quota`, `Emergency` | Connector (job line) `[AMS Dock]`, Lcd `[AMS]`, Quota `[AMS Quota]`, Emergency `[AMS Emergency]` |
 | `AMSM Display` | `Text Panels` | `false` (sprites) |
 | `AMSM Quotas` | `Stone`, `Iron`, `Nickel`, `Cobalt`, `Magnesium`, `Silicon`, `Silver`, `Gold`, `Platinum`, `Uranium` | `0` (no quota) |
 | `AMSM Catalog` | `Catalog` | `true` |
