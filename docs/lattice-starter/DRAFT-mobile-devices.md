@@ -1,6 +1,6 @@
 # DRAFT: Lattice Mobile Device Support (USB phones, cameras, MTP/PTP)
 
-> **Status: DRAFT PROPOSAL — not implemented.**
+> **Status: DRAFT PROPOSAL — not implemented. Reviewed by Daniel on 2026-12-25; all 7 open questions are decided (see [§6](#6-decisions-2026-12-25)).**
 > This document describes a proposed design for browsing and transferring files on USB mobile devices in Lattice on Windows and Linux, with Explorer-like support (browse, copy/move in and out, delete). For current behavior, see [`LOGIC.md`](LOGIC.md).
 
 - Target repo: `Lunatricky/lattice-starter` (`C:\Users\[UserName]\source\repos\lattice-starter`)
@@ -25,7 +25,7 @@ Today (`cedd164`), Lattice only lists places and mounted drive letters:
 ## 1. Goal & user experience
 
 ### Sidebar: Devices
-- A new **Devices** group in the Folders tab of the sidebar, shown only while at least one portable device is connected (no empty group). Because `SideSectionId` and the `sidebar_section_order` pref currently model exactly two sections (`places`, `drives`) with one split ratio, the proposal is to render Devices as a small collapsible group **inside** the Drives block rather than adding a third resizable section (see open question 6).
+- A new **Devices** group in the Folders tab of the sidebar, shown only while at least one portable device is connected (no empty group). Because `SideSectionId` and the `sidebar_section_order` pref currently model exactly two sections (`places`, `drives`) with one split ratio, the proposal is to render Devices as a small collapsible group **inside** the Drives block rather than adding a third resizable section (decided 2026-12-25: Devices group inside Drives).
 - One row per device, with a phone/camera icon and the friendly name (for example `Galaxy A56`). Expanding a device shows its storages (`Internal storage`, `SD card`) with free/total space when the device reports it.
 - Device and storage names come from the device, so they are rendered through `SafeName` like every other OS string.
 
@@ -190,7 +190,7 @@ pub trait PortableBackend: Send + Sync {
 
 ### Delete safety
 - Lattice deletes on native volumes go to the recovery folder (`.lattice-recovery` or the data-dir `recovery`) and can be restored (S-6). **MTP has no recycle bin, and a device has no Lattice recovery store**, so a delete on a phone is permanent.
-- Deleting on a device therefore always asks for explicit confirmation: **"Delete 12 items from Galaxy A56 permanently? This cannot be undone."** with **Delete permanently** and **Cancel**, and optionally **Copy to PC first…**. This is visually distinct from the normal recovery-backed delete and is not skipped by `confirm_delete` being off.
+- Deleting on a device therefore always asks for explicit confirmation: **"Delete 12 items from Galaxy A56 permanently? This cannot be undone."** with **Delete permanently**, **Copy to PC first…**, and **Cancel** (decided 2026-12-25). **Copy to PC first…** copies the selected items to a PC folder the user picks, and deletes them from the device only after every copy is verified; if any copy fails or is cancelled, nothing is deleted from the device. This is visually distinct from the normal recovery-backed delete and is not skipped by `confirm_delete` being off.
 - Shift+Delete semantics are not needed on devices; plain Delete already means permanent.
 - Device deletes are journaled per item so the interrupted list and activity log show what was removed, but rollback cannot restore them; the rollback text says so.
 
@@ -198,7 +198,7 @@ pub trait PortableBackend: Send + Sync {
 - **Thumbnails:** for a portable image/video, `thumb_get` asks the device worker for `WPD_RESOURCE_THUMBNAIL` (Windows) or the GVFS `thumbnail::path` / preview attribute (Linux). If the device has none, Lattice falls back to downloading the file only when it is small (for example ≤ 8 MB) or an embedded EXIF preview can be read from the first part of the file; otherwise it shows the type icon. Results are cached in Lattice's thumbnail cache keyed by device key + path + size + modified date, so reconnecting does not re-fetch them.
 - Thumbnails share the device worker with transfers and are deprioritised while a transfer runs, so scrolling a DCIM folder never stalls an import.
 - **Quick View / open:** a device file is downloaded to a temp cache under Lattice's data dir (`portable-cache/…`, the same pattern as archive peek's `archive-peek` cache) and then passed through the existing open/Quick View rules, including `BLOCKED_OPEN_EXTENSIONS`. Cached copies are removed when the device disconnects or on the next start. Opening never runs programs from a device.
-- **Indexing:** portable devices are **not indexed** by default: no `index.db` rows, no search hits, no themes, no USN/folder watches. Search inside a device folder stays a local name filter on the current listing.
+- **Indexing:** portable devices are **not indexed** (decided 2026-12-25: phones stay browse/transfer-only): no `index.db` rows, no search hits, no themes, no USN/folder watches. Search inside a device folder stays a local name filter on the current listing.
 
 ### MTP quirks
 - **One operation per device:** serialized by the per-device worker thread and device lane.
@@ -227,7 +227,7 @@ pub trait PortableBackend: Send + Sync {
 - Upload (PC → device) with `PortableWriter` commit/abort; device → device copy.
 - Move in all directions with the verification rules in §4.
 - Rename and mkdir on devices; conflict handling including the device-side replace warning.
-- Permanent-delete confirmation and journaled device deletes.
+- Permanent-delete confirmation with **Delete permanently**, **Copy to PC first…**, and **Cancel**; journaled device deletes.
 - Preflight for device destinations (free space, conflicts).
 - Quick View / open through the portable cache.
 
@@ -241,12 +241,14 @@ Each phase: `cargo fmt`, `cargo clippy`, `cargo test --workspace --locked`, a Li
 
 ---
 
-## 6. Open questions for Daniel
+## 6. Decisions (2026-12-25)
 
-1. **Deleting on a phone:** always show the permanent-delete confirmation (recommended), and should it also offer **Copy to PC first…** as a backup option?
-2. **Indexing:** keep phones browse/transfer-only (recommended), or allow opt-in indexing of a phone folder for search and themes?
-3. **iPhone / PTP:** is read-only photo import from iPhones and cameras important for the first release, or can it come in Phase 3?
-4. **Verification for copies to a phone:** is a size check after upload enough by default, with optional slow read-back verify?
-5. **Linux desktops without GVFS (for example KDE with KIO):** is "device not mounted" messaging acceptable at first, or should direct `libmtp` support be planned?
-6. **Sidebar placement:** Devices as a collapsible group inside **Drives** (recommended, keeps the two-section split), or a separate third **Devices** section?
-7. **Replaced files on a device:** is it acceptable that replacing a file on the phone permanently removes the old one (with a warning), since it cannot go to Lattice recovery?
+Daniel reviewed the open questions on 2026-12-25. These record his decisions; they are still proposals until mobile device support is built.
+
+1. **Deleting on a phone:** always show the permanent-delete confirmation, and offer **Copy to PC first…** as a backup option (Phase 2 delete UX, §4 Delete safety).
+2. **Indexing:** keep phones browse/transfer-only; no indexing.
+3. **iPhone / PTP:** read-only photo import from iPhones and cameras can come in Phase 3.
+4. **Verification for copies to a phone:** size check by default, with an optional slow read-back verify.
+5. **Linux desktops without GVFS (for example KDE with KIO):** a "device not mounted" notice is acceptable for now.
+6. **Sidebar placement:** Devices is a collapsible group inside **Drives**.
+7. **Replaced files on a device:** permanently removing the old file on the phone, with a warning, is acceptable, since it cannot go to Lattice recovery.
