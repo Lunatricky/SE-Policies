@@ -3,12 +3,12 @@
 Behavior reference for the **AMSW (worker)** script (worker PB, `AMSW/`). Describes what the code does **now**, not plans or style rules (see `policies/logic-docs.md`). Other Grid Systems scripts have their own file in this folder.
 
 - Repo: `Lunatricky/SE-script-GridSystems` (`C:\Users\[UserName]\source\repos\Grid Systems`)
-- Written against commit: **4850ef5** (`feature/ams-feature-creep`)
+- Written against branch: refactor/ams-simplify-states-args (branched from e83e8ac on feature/ams-feature-creep)
 - Shared code used: `Shared/` (`AmsProtocol.cs`, `FlightMath.cs`, `RepeatIgcSender.cs`). Every IGC send goes through `RepeatIgcSender` and repeats for `TxTicks` (12) consecutive ticks; receivers dedup.
 
 ## 1. Commands
 (`AMSW/Features/Commands.cs` → `HandleCommand`)
-`stop` (StopAllMotion → Stopped), `skip` (`SkipCurrentShaft`), `recall` (`DoRecall`; ignored if already Docked; if connector connected → Docked), `dock` (RTB ManualDock), `reload`, `reset` (clear saved job, Docked if connected else Idle, re-register), `status`. `stop/recall/dock/reset` also cancel a pending resume and a commanded hover hold. Mother commands arrive over IGC (`AMSW/Features/Comms.cs` → `HandleIgcMessage`).
+`stop` (StopAllMotion → Stopped), `skip` (`SkipCurrentShaft`), `recall` (`DoRecall`; ignored if already Docked; if connector connected → Docked), `dock` (RTB Recalled), `reload`, `reset` (clear saved job, Docked if connected else Idle, re-register), `status`. `stop/recall/dock/reset` also cancel a pending resume and a commanded hover hold. Mother commands arrive over IGC (`AMSW/Features/Comms.cs` → `HandleIgcMessage`).
 
 ## 2. Block detection
 (`AMSW/Domain/Blocks.cs` → `Scan`, `ClassifyConnectors`, `IsStoneSorter`): ejector connectors = connectors matching `EjectorTag`; if none, any connector with ThrowOut on, name containing *eject*/*stone*/*poop*, or CollectAll while unconnected and not the saved dock connector. Others are dock candidates (saved ID > connected > first). Stone sorters = Whitelist sorters whose filter has Ore/Stone. Ejectors are not counted as storage for fill % (`InventoryTracker`). Also computes drill center, drill spacing/packing (`ComputeDrillSpacing`) and sensor boxes (`ComputeBoundsAndSensor`).
@@ -28,9 +28,14 @@ Behavior reference for the **AMSW (worker)** script (worker PB, `AMSW/`). Descri
 - The worker reports its drill head spacing, packing, hover clearance and radius so the mother can size the plan and hover spots. A `mine` from AMSM to a docked worker with a saved job resumes it (no resume command on AMSW; `TickDockedResume` waits for resume thresholds, then 2 s for sorters, then `BeginUndock`).
 
 ## 4. Worker states (`AMSW/Enums/Kinds.cs`, `AMSW/Program.cs` → `StepStateMachine`)
-Idle, Docked, Undocking, TransitToStandoff, AlignDigVector, BoringToOre, MiningOre, EjectingStone, BackingOut, RequestingDock, TransitToMother, ApproachingConnector, ShadowingMother, FinalDocking, Stopped.
-Typical flow: Docked → Undocking → TransitToStandoff → AlignDigVector → BoringToOre → MiningOre (⇄ EjectingStone) → BackingOut → next shaft (TransitToStandoff via lateral hop) or RTB → RequestingDock → TransitToMother → ApproachingConnector/ShadowingMother → FinalDocking → Docked.
-RTB reasons: CargoFull, VeinExhausted, NoOreFound, LowBattery, LowH2, Damaged, Recalled, Stuck, ManualDock.
+Idle = 0, Docked = 1, Undocking = 2, TransitToStandoff = 3, Digging = 4, EjectingStone = 5, BackingOut = 6, Returning = 7, DockApproach = 8, FinalDocking = 9, Stopped = 10. The codes are shared with AMSM through the named constants in Shared/AmsProtocol.cs (StIdle ... StStopped).
+- Digging replaces AlignDigVector, BoringToOre and MiningOre. _aligned = false is the alignment gate at the shaft mouth (old AlignDigVector): hold at the standoff, align to DigDir/UpAxis, drills off, sensor mode 2 (SetSensorApproachBox). When aligned, BeginShaftEntry calls EnterShaftDig (_aligned = true) and the worker bores/mines with TickBoringOrMining; ore vs stone is tracked by _shaftFoundOre, which also picks the dig behaviour the old Boring/Mining split used. Overburden clearing pulses, dynamic speed control and the recovery logic are unchanged. A resume inside the same shaft enters Digging with _aligned = true. LCD tags: (align), (approach), (braking), (clearing), (ore).
+- Returning replaces RequestingDock and TransitToMother. _returnTransit = false requests/awaits dock clearance and holds the hover slot; _returnTransit = true flies around the mother OBB to the cleared dock approach. Both use the 50 m hull-clearance sensor (SetSensorBox(50, margin), mode 1). A worker with no free dock keeps holding its hover slot.
+- DockApproach replaces ApproachingConnector and ShadowingMother. _shadowPhase = false is the old approach; _shadowPhase = true is the old shadowing, including the hover hold (EnterHoverHold). The worker sends _shadowPhase as a trailing field on STAT and ACK so AMSM can still tell a shadowing/hover worker from one approaching its connector (shaft delivery, hover command, hover latch and hover reinforcement keep their old decisions).
+- Phase changes inside a merged state re-run ApplyStateEntry, which holds the same sensor, drill, speed-regulator and avoidance resets the old separate state changes had.
+- Stopped stays separate from Idle so stop remains a visible lockout.
+Typical flow: Docked -> Undocking -> TransitToStandoff -> Digging (align, then bore/mine; alternates with EjectingStone) -> BackingOut -> next shaft (TransitToStandoff via lateral hop) or RTB -> Returning (request clearance, then transit to mother) -> DockApproach (approach/shadow) -> FinalDocking -> Docked.
+RTB reasons: None = 0, CargoFull = 1, NoOre = 2 (was VeinExhausted + NoOreFound), LowFuel = 3 (was LowBattery + LowH2; the battery and H2 percentages stay on the LCD), Damaged = 4, Recalled = 5 (was Recalled + ManualDock; the local dock command now reports Recalled), Stuck = 6. Resumable reasons (IsResumableRtb): CargoFull and LowFuel.
 
 ## 5. Shaft plan (`AMSW/Domain/VeinPlanner.cs`)
 - Grid of shafts around the hit on a plane normal to **DigDir**; axes from the mother's Up (`SetMotherUp`/`ComputeAxes`) so orientation and `UpAxis` are consistent. Rect or hex packing from drill head shape; `ShaftSpacingOverride` overrides.
@@ -52,7 +57,7 @@ Drill center flies on the line entry + DigDir·d with forward = DigDir and up = 
 ## 9. Ore/stone detection and shaft end (`TickBoringOrMining`)
 - Intake window: 6 buckets × 30 ticks (~3 s), sample ≥ 20 kg; stone % shown as `St:XX%`. `InventoryTracker.GetOreAndStoneAmounts` splits non-stone ore, ship stone, ejector stone.
 - High stone = stone% > `MaxStonePct` (70; at ≥ 99.9 means "no ore at all").
-- Rich ore hit → MiningOre, mark shaft as ore. Fringe ore that is high stone does not expand the planner.
+- Rich ore hit -> stays Digging with _shaftFoundOre = true (same speed-regulator reset as the old BoringToOre -> MiningOre change), mark shaft as ore. Fringe ore that is high stone does not expand the planner.
 - No ore yet: back out when fringe high-stone continues ≥ `StoneOnlyDist` 1.5 m, or depth ≥ search depth (MaxDepth-based `EffectiveSearchDepth`).
 - Ore found: **no MaxDepth limit** — continue to vein end; back out when high-stone for ≥ StoneOnlyDist past last ore, or `DepleteDist` 3 m with no ore, or sanity cap max(150, search+100). Last ore depth recorded.
 - Stuck: < 0.25 m progress for `StuckSec` 20 s → RTB Stuck.
@@ -60,7 +65,7 @@ Drill center flies on the line entry + DigDir·d with forward = DigDir and up = 
 ## 10. Ejectors (`TickBoringOrMining`, `TickEjectingStone`, `InventoryTracker.TickEjectorState`)
 - Ejector connectors enabled throughout boring/mining (only Enabled toggled).
 - Drill fill ≥ `DrillFullPct` 95: with ejectors → EjectingStone (drills off); without → RTB CargoFull.
-- EjectingStone: holds drill center still on the shaft centerline (low thrust cap). Ejector volume 0 counts `EjectorEmptyTicks`; non-zero unchanged volume counts `EjectorStallTicks`. Drained (≥ `StoneEmptyTicks` 20) or stalled (≥ `StoneStallTicks` 180 ≈ 3 s): if drills still ≥ 95% → RTB CargoFull, else return to previous state (Boring/Mining).
+- EjectingStone: holds drill center still on the shaft centerline (low thrust cap). Ejector volume 0 counts `EjectorEmptyTicks`; non-zero unchanged volume counts `EjectorStallTicks`. Drained (≥ `StoneEmptyTicks` 20) or stalled (≥ `StoneStallTicks` 180 ≈ 3 s): if drills still ≥ 95% → RTB CargoFull, else return to Digging.
 - Blocked-ejector shuffle (`StartEjectShuffle`, `ResetEjectShuffle`): axial back-and-forth only, on the shaft centerline with orientation locked (never lateral). Pulls back 1.5 m along -DigDir first, then returns forward only to the anchor depth. 1.5 m at 1.2 m/s, up to 3 cycles. Status note: `Ejector shuffle 1/3`.
   - In EjectingStone: triggers when `EjectorStallTicks` ≥ `StoneStallTicks` 180 (~3 s).
   - During active digging (drills below 95%): after max(StoneStallTicks×2, 360) ticks (~6 s) of sustained stall, enters EjectingStone and shuffles; 30 s cooldown (1800 ticks) after a shuffle.
@@ -68,12 +73,12 @@ Drill center flies on the line entry + DigDir·d with forward = DigDir and up = 
 
 ## 11. Backout, skip, RTB
 - `TickBackingOut`: drills off; hull-clearance sensor box; reverse along the line at `BackoutSpeed` 3 while rock detected, then 1.5 m margin at ≤ 2 m/s, then 12 clear ticks. Then: RTB pending → `BeginRequestDock`; else report shaft, no ore in whole vein → RTB NoOreFound; next assigned shaft → lateral hop (TransitToStandoff); no shaft assigned yet → hover beside the mother and wait for `SHF`; job ended → see `END` above.
-- `SkipCurrentShaft`: only in states 3–7 with a plan; 180-tick cooldown; drills off, notes ore depth, → BackingOut.
+- `SkipCurrentShaft`: only in states 3-5 (TransitToStandoff, Digging, EjectingStone) with a plan; 180-tick cooldown; drills off, notes ore depth, → BackingOut.
 - `CheckSafetyRtb`: critical damage, battery ≤ `LowBattPct` 20, H2 ≤ `LowH2Pct` 20.
-- `TriggerRtb`: resumable reasons keep the job (resume shaft + depth); VeinExhausted/NoOreFound clear it. Inside a tunnel → BackingOut first, else RequestingDock. `ShouldBackoutOnRecall`: in shaft states, rock sensed, or < 45 m from entry.
+- `TriggerRtb`: resumable reasons keep the job (resume shaft + depth); NoOre clears it. Inside a tunnel -> BackingOut first, else Returning (request dock). `ShouldBackoutOnRecall`: in shaft states, rock sensed, or < 45 m from entry.
 
 ## 12. Docking (`AMSW/Features/DockingOps.cs`)
-RequestingDock sends dock request (STAT `wantDock` / DREQ) and shows "Waiting for dock clearance"; the mother clears dock requests one at a time (dock queue) and answers cleared workers with beacons (`OnDockBeaconReceived`). TransitToMother routes around the mother OBB; ShadowingMother holds clearance 40–150 m until the mother is stable (`IsMotherStableForFinalDock`: speed ≤ 12, ang ≤ 0.06, accel ≤ 1.2); FinalDocking then `CompleteDocking` (docked power mode).
+Returning (request phase) sends dock request (STAT `wantDock` / DREQ) and shows "Waiting for dock clearance"; the mother clears dock requests one at a time (dock queue) and answers cleared workers with beacons (`OnDockBeaconReceived`). Returning (transit phase) routes around the mother OBB; DockApproach in the shadowing phase holds clearance 40–150 m until the mother is stable (`IsMotherStableForFinalDock`: speed ≤ 12, ang ≤ 0.06, accel ≤ 1.2); FinalDocking then `CompleteDocking` (docked power mode).
 
 ## 12a. Hover spots, lanes, shared connectors and found ores
 - Hover hold (`EnterHoverHold` / `TickHoldHover`, DockingOps.cs): the worker flies to the mother-assigned hover spot (grid-local, converted with the mother OBB frame) instead of a point over its connector. Near the asteroid (< `AsteroidClearDist`) and more than 22 m from its lane point, it first goes to its lane point, so workers use separate paths. Routes go around the mother OBB.
