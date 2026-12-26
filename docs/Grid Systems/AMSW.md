@@ -43,7 +43,7 @@ RTB reasons: None = 0, CargoFull = 1, NoOre = 2 (was VeinExhausted + NoOreFound)
 - Entry of each shaft = `CurrentEntryPos()` (entry plane); depth = dot(drillCenter − entry, DigDir). `NoteOreDepth` records ore depths (MinOreStartDepth used for clearing).
 
 ## 6. Shaft lock and recovery (`MiningOps.cs` → `TickShaftMotion`)
-Drill center flies on the line entry + DigDir·d with forward = DigDir and up = UpAxis, thrust capped at `ShaftThrustCapPct` 25% / `ShaftMaxAccel` 2.5. Off line/angle: stop axial thrust, re-align/center (stage 1); wiggle only as last resort (stage 2).
+Drill center flies on the line entry + DigDir·d with forward = DigDir and up = UpAxis, thrust capped at `ShaftThrustCapPct` 25% / `ShaftMaxAccel` 2.5. Off line/angle: stop axial thrust, re-align/center (stage 1); wiggle only as last resort (stage 2). This stop-for-centering gate applies to forward digging only. Backing out (isForwardDig = false) never holds axial reverse to center: it clears the centering flag and stage 1 and keeps reversing at BackoutSpeed with gentle sideways correction toward the centerline, so stall detection, wiggle and wedged recovery stay active.
 
 ## 7. Sensor-driven speed
 - `ComputeDynamicLook`: look = v²/(2a) + v·reaction + minClearance, clamped. `StepDynamicSpeed`: regulated speed decays when rock is active, grows otherwise. `SwitchSensorMode` has a 12-tick settle.
@@ -72,7 +72,7 @@ Drill center flies on the line entry + DigDir·d with forward = DigDir and up = 
   - Stops early if ejector volume drops or empties. After 3 failed cycles, falls back: drills still ≥ 95% → RTB CargoFull, otherwise resume mining.
 
 ## 11. Backout, skip, RTB
-- `TickBackingOut`: drills off; hull-clearance sensor box; reverse along the line at `BackoutSpeed` 3 while rock detected, then 1.5 m margin at ≤ 2 m/s, then 12 clear ticks. Then: RTB pending → `BeginRequestDock`; else report shaft, no ore in whole vein → RTB NoOreFound; next assigned shaft → lateral hop (TransitToStandoff); no shaft assigned yet → hover beside the mother and wait for `SHF`; job ended → see `END` above.
+- `TickBackingOut`: drills off; hull-clearance sensor box; reverse along the line at `BackoutSpeed` 3 while rock detected, then 1.5 m margin at ≤ 2 m/s, then 12 clear ticks. Backing out does not stop to re-center (see section 6), so a worker that is off-center with drills off inside the tunnel keeps reversing instead of sitting in Shaft: Centering. Then: RTB pending → `BeginRequestDock`; else report shaft, no ore in whole vein → RTB NoOreFound; next assigned shaft → lateral hop (TransitToStandoff); no shaft assigned yet → hover beside the mother and wait for `SHF`; job ended → see `END` above.
 - `SkipCurrentShaft`: only in states 3-5 (TransitToStandoff, Digging, EjectingStone) with a plan; 180-tick cooldown; drills off, notes ore depth, → BackingOut.
 - `CheckSafetyRtb`: critical damage, battery ≤ `LowBattPct` 20, H2 ≤ `LowH2Pct` 20.
 - `TriggerRtb`: resumable reasons keep the job (resume shaft + depth); NoOre clears it. Inside a tunnel -> BackingOut first, else Returning (request dock). `ShouldBackoutOnRecall`: in shaft states, rock sensed, or < 45 m from entry.
