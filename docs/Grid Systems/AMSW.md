@@ -96,3 +96,10 @@ CruiseSpeed 20, OpenSpaceSpeed 80, InsideObbMaxSpeed 3.5, MineSpeed 0.3, RockApp
 
 ## 14. Persistence
 `Save()` to Storage (`Program.cs` → `Save`/`LoadStorage`): state, job, vein plan (`VeinPlanner.Serialize`), dock connector ID and resume data; a job stays saved after resumable RTBs.
+
+## 15. Shaft spacing, row shifts and slow passing
+- ComputeDrillSpacing: automatic spacing is the drill head span (outer drill distance plus the cut diameter, 3.3 m small grid / 5.4 m large grid) minus 1.0 m on each axis, so neighbouring cuts overlap. Hex heads divide the vertical value by 0.8660254 as before. ShaftSpacingOverride, when set, is used unchanged. For the Nau Miner the automatic spacing becomes about 6.3 x 4.3 m.
+- GapShift: if the largest gap between neighbouring drill columns is wider than one cut plus 0.1 m, RowShiftX is half that gap; the same vertically gives ColShiftY. The Nau Miner drills are about 4.0 m apart sideways, so RowShiftX is about 2.0 m. Both are reported in REG.
+- Hull reach: HullLeft/HullRight/HullDown/HullUp are the distances from the drill center to the construct box sides (main grid plus mechanical subgrids), reported in REG.
+- VeinPlanner places odd rows shifted sideways by RowShiftX and odd columns shifted vertically by ColShiftY, using the values from the JOB tail. They are saved at the end of the S| storage line.
+- When the JOB tail or SHF carries the slow flag, shaft motion (TickShaftMotion) is capped at 1.0 m/s while the flag is set, so miners pass each other slowly when their hull clearance is small. Movement stays axial with locked orientation inside the shaft.
