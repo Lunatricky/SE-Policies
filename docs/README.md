@@ -10,3 +10,5 @@ Rules: [`../policies/logic-docs.md`](../policies/logic-docs.md).
 | Grid Systems | AMSW (worker) | [`Grid Systems/AMSW.md`](Grid%20Systems/AMSW.md) |
 | lattice-starter | Lattice (desktop app) | [`lattice-starter/LOGIC.md`](lattice-starter/LOGIC.md) |
 | SE-app-BlueprintOrganizer | SE Blueprint Organizer | [`SE-app-BlueprintOrganizer/LOGIC.md`](SE-app-BlueprintOrganizer/LOGIC.md) |
+| Grid Systems | Flight Systems | [Grid Systems/Flight Systems.md](Grid%20Systems/Flight%20Systems.md) |
+| Grid Systems | Combat Systems | [Grid Systems/Combat Systems.md](Grid%20Systems/Combat%20Systems.md) |
