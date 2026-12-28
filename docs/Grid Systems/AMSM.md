@@ -173,3 +173,9 @@ Worker state codes reported to AMSM (Shared/AmsProtocol.cs constants StIdle..StS
 ## Half-block separation gap and ladder-trimmed hulls (2026-12-28, fourth pass)
 - `MinerSeparationGap` is now 0.25 m (half a small-grid block; was 0.5 m). ConflictsWithBlockers still rejects a shaft only when the best axis clearance is below gap − 0.05 m. Workers pitch their lattice at hull + half their own block (0.25 m small grid, 1.25 m large grid), so lattice neighbours of a large-grid worker always clear by 1.25 m. The 0.25 m floor only matters for mixed fleets and previously held shafts.
 - Workers now report hull size and reach with outer ladder-only cell layers trimmed (see AMSW.md). Nau Miner: hull 7.5 x 4.0 m (was reported as 11.5 x 5.5 m because two side ladders and one top ladder count with their full 3x5x5 cell boxes). Lattice 7.75 x 5.55 m, odd rows shifted 3.875 m. A running job keeps its locked spacing; the next `mine` locks the new one.
+
+## Stuck worker help call (2026-12-28, fifth pass)
+1. A worker that stays put for 10 s while trying to move stops itself and reports Stopped with RTB code 7 (`AmsProtocol.RtbHelp`, label "HELP Stuck"). `AmsProtocol.IsHelp(state, rtb)` detects it.
+2. Mother LCD / Echo: a `HELP: <worker> STUCK GPS:<worker> STUCK:x:y:z:` line per stuck worker below the warnings, the Alert card turns on, and the alert line shows `HELP <worker> STUCK`.
+3. Dispatch: `ReadyForLaunch` and `DeliverShafts` skip help-calling workers, so no JOB or SHF is sent to them automatically.
+4. Clearing: `dock`, `recall`, `stop` or `skip` from the mother (or any argument on the worker PB) clears the worker's alarm. Its next STAT drops the HELP line.
