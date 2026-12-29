@@ -126,7 +126,7 @@ Worker state codes reported to AMSM (Shared/AmsProtocol.cs constants StIdle..StS
 | Section | Key | Default |
 |---|---|---|
 | `AMSM Comms` | `ChannelTag`, `TxTicks`, `BeaconIntervalTicks` | `12`, `75` |
-| `AMSM Scan & Job` | `ScanRange`, `MaxChargeDist`, `MaxDepth`, `StandoffDist` | 2000, 5000, 10, 16 |
+| `AMSM Scan & Job` | `ScanRange`, `MaxChargeDist`, `MaxDepth`, `StandoffDist`, `GapHorizontal`, `GapVertical` | 2000, 5000, 10, 16, 0, 0 |
 | `AMSM Docking` | `MotherClearanceMargin`, `HoverDistance`, `AutoUnload` | 18, 200, `true` |
 | `AMSM Tags` | `Reference`, `Camera`, `Connector`, `Lcd`, `Sound`, `Quota`, `Emergency` | Connector (job line) `[AMS Dock]`, Lcd `[AMS]`, Quota `[AMS Quota]`, Emergency `[AMS Emergency]` |
 | `AMSM Display` | `Text Panels` | `false` (sprites) |
@@ -199,3 +199,14 @@ Daniel's decision: try a 7.5 m sideways pitch (full hull width, no gap) and assi
 1. **Touching counts as clear**: full hulls whose best axis clearance is at least `-TouchTol` (0.1 m) are treated as non-overlapping, in both `ConflictsWithBlockers` and `TickNeighborLimits`. At the full-hull sideways pitch, same-row neighbours (clearance about 0) and diagonal neighbours therefore need no depth lead, and no LIM limits are sent between them. The stagger code stays in place and only engages for pairs whose full hulls overlap by more than 0.1 m on both axes.
 2. **No neighbour preference**: `BuildAllowedShafts` no longer runs a first pass that prefers shafts whose full hulls stay clear of busy neighbours. One pass allows every shaft that is clear or depth-staggered (`EntryStaggerOk`), and `TryPickFrontier` picks the nearest allowed open shaft to (0,0) by ring, ties in queue order, including shafts right beside busy ones. Ring seeding (`ReadyWorkersCanSeparate`) uses the same rule.
 3. The plan pitch is the largest spacing the workers report, so the new pitch applies to a new job after the workers are recompiled.
+
+## Mother spacing gaps, hull-based pitch from all workers (2026-12-29, tenth pass) (`AMSM/Domain/Settings.cs`, `ShaftPlan.cs`, `Features/MiningCoord.cs`, `Display.cs`)
+Daniel's report: the sideways gap between hulls was over 2.5 m (a large-grid armor block fit between two workers), and he wanted one spacing setting that applies to every worker.
+1. **What the save showed** (12:10 save, after recall/scan/mine): the job was locked at **11.5 x 4.6 m**, not 7.5 m. Both workers reported HullW 11.5 / HullH 5.5 m (LCD "Head: Rect 11.5x4.6m"). The real Nau Miner hull from the save's blocks is 7.5 x 4.0 m (left 3.75, right 3.75, down 1.75, up 2.25 m from the drill center; widest blocks are the side sloped panel lights). The extra 4 m of width and 1.5 m of height were the two side ladders and the top ladder (each ladder's cell box is 3 x 5 x 5 small cells), so the hulls sat about 4 m apart. See AMSW.md, tenth pass, for why the ladder check missed.
+2. **Custom Data** (`[AMSM Scan & Job]`, kept on recompile, player values preserved): `GapHorizontal` (m, default 0, range -10..20): added to the sideways pitch between shafts in a row. `GapVertical` (m, default 0, range -10..20): added to the distance between rows. Both apply when the next `mine` locks a job; a running job keeps its spacing.
+3. **Pitch at `mine`** (`TryReadSpacing`): sideways = max(largest worker SpacingX, max left reach + max right reach over all workers) + GapHorizontal; row pitch = max(largest worker row pitch, max down reach + max up reach) + GapVertical. A worker whose own pitch is below its hull (ShaftSpacing override) is left out of the hull term, so the override still works. Hex lattices step rows `SpacingY * 0.866` apart, so row terms are divided by 0.866 before storing `SpacingY`; the resulting row pitch is the same as for rect heads.
+4. **Row shift**: rect brick rows now shift by half the locked pitch (`SpacingX * 0.5`, gaps and hull maximum included), not by a worker's own reported shift.
+5. **Head check** (`MarkHeads`): a worker is held only if its own pitch is larger than the locked pitch minus the gaps, so a negative gap never holds workers off the job. The gaps are saved in the plan (`P|` line fields 23/24: `GapX`, `GapY`).
+6. **Negative gaps**: hulls overlap. Pairs that overlap by more than `TouchTol` (0.1 m) on both axes fall back to the depth stagger (LIM limits, ninth/eighth pass). Down to -0.1 m same-row neighbours still work side by side.
+7. **LCD**: under the "Job #" line the mother shows `Spacing <sideways>x<row>m gap H<+/-> V<+/->` for the locked job.
+8. **Nau Miner default**: 7.5 x 4.6 m (hulls just touching sideways; the drills cut 6.6 m, so about 0.9 m of rock stays between cuts in a row; rows are cut-limited at 4.6 m, 0.6 m clear between hulls vertically). Not tested in game.
