@@ -59,6 +59,18 @@ Hot path = `Main` / `NewRun` / per-tick flight or fire.
 - Add a helper with a large body for readability when its minified name is shorter than repeating that body. A short wrapper around a long library/API name is different: add it only when the deployed minified size shrinks (see the next line).
 - A long library/API name that minify cannot rename (for example `CustomData`, `ThrustOverridePercentage`, `Vector3D.Normalize`, `ini.Get(...).ToString(...)`) may be wrapped in a short helper in `Hlp` even when the body is one call. Put it in only when the deployed minified `script.cs` gets shorter: net saving is about `(uses - 1) * (API text replaced - helper call)`, minus the helper declaration and any `Hlp.` prefix or extra comma or `ref` an instance call needs. Measure in the deployed file, not the source, and skip it when the net is only a few characters.
 - Do not extract a number into a local unless the minified form is shorter. A one-character local costs `double a=1000.0;` (16 characters). It pays for itself only when it also replaces a long literal, such as `1000000.0` written as `(a*a)`. Replacing `1000` alone does not. Parenthesize: `a/b*b` is `a`, not a division by `b*b`. A saving of a few characters is not a reason to add the local.
+- **Size levers that keep behavior (MDK2 full minify).** Measured on AMSW/AMSM in Dec 2026 (AMSW 112,651 -> 97,570 deployed characters, AMSM 102,460 -> 94,930) without changing logic, thresholds, keys or player text. Try them in this order and measure each in the deployed `script.cs`:
+  - Run the deploy newline strip (`Shared/strip-deploy-newlines.ps1`, see section 12) on every full-minify script.
+  - `var` for locals whose declared type equals the initializer type.
+  - Shared helpers as members of `partial class Program` (classes nested in Program), so call sites need no `ClassName.` prefix; only extension wrappers stay in the top-level static class `Mx`.
+  - Thin wrappers for frequent API names minify cannot rename (`Dot`, `Crs`, `Nrm`, `Lsq`, `Len`, `Abs`, `Max`, `Min`, `IsE`, `Zero`, `V3`, `Lv`, `Gid`, `Fn`, `Sw` for ordinal `StartsWith`, `F0`/`F1` for `ToString("0")`/`ToString("0.0")`), using the measuring rule above.
+  - Custom Data read helpers (`IniR`/`IniRz` range-checked reads, `IniT` optional tags, `SetKeptD` writes) instead of repeating the same read/check/write lines per key.
+  - Repeated string literals as `const string` (the compiler inlines consts, the text stays the same).
+  - No `static` on helpers that are only called from instance code (the compiler flags the ones that need it).
+  - Bool literals as `const bool Yes = true, No = false;` on Program (minify renames them to one character; `true`/`false` cost 4-5 characters each). Saved about 2,000 characters on AMSW. Not usable in the top-level `Mx` class.
+  - A chain of `if (x is T) return true;` becomes one `return x is A || x is B ...;` expression with the same types in the same order.
+  - Keep the `Instructions.readme` header (deployed as a comment) to a few lines.
+  - Check that MDK already drops unused members and uses expression bodies before hand-editing for those (it does).
 - No reflection, no `dynamic`, no regex on tick.
 - Prefer `for` over `foreach` only when it actually matters; readability wins on cold code.
 - Do not "optimize" fire timing, PID, or pitch math while organizing files.
@@ -190,7 +202,7 @@ When that build writes the minified script into the game script folder (`$(APPDA
 - Do not use `script.backup.cs`. One shared backup name is replaced on the next build.
 - A plain compile that does not write `script.cs` leaves the named scripts alone.
 - Do not commit `script.cs` or the named copies.
-- **Newline strip (Flight Systems).** MDK2 full minify wraps the deployed script at about 175 characters, and each inserted line break counts toward the 100,000 character limit. MDK2 has no setting to turn that wrapping off. Flight Systems therefore runs `strip-deploy-newlines.ps1` from a csproj target (`StripDeployedNewlines`, `AfterTargets="MdkPack"`, Release only) right after the MDK deploy.
+- **Newline strip (Flight Systems, AMSW, AMSM).** MDK2 full minify wraps the deployed script at about 175 characters, and each inserted line break counts toward the 100,000 character limit. MDK2 has no setting to turn that wrapping off. Flight Systems therefore runs `strip-deploy-newlines.ps1` from a csproj target (`StripDeployedNewlines`, `AfterTargets="MdkPack"`, Release only) right after the MDK deploy.
   - It edits only the deployed `script.cs`. A line break is removed only when it is outside every string, char, verbatim and interpolated literal and outside comments, and it is not needed as a separator. It stays when the characters on both sides are identifier characters (letter, digit, `_` or non-ASCII), because removing it would join two tokens.
   - If the scan does not end in normal code, the script stops with an error and leaves `script.cs` unchanged.
   - Check the size after this step. After a change to the strip script, compare the token stream before and after, or compile both in a scratch project with the SE API DLLs, and load the script in game once.
@@ -238,7 +250,7 @@ Grid-local and world vectors do not mix. The math still compiles, looks right on
   - The repo has a `nuget.config` that clears package source mapping and restores from nuget.org. The user NuGet.Config otherwise fails restore with NU1100. Do not edit the user config.
   - `dotnet build -c Release` and a VS 2022 build both compile and deploy to `IngameScripts/local/<ProjectName>/script.cs`; the folder name is the project name.
   - MDK2 allows `IMyTurretControlBlock` (custom turret controller). The MDK1 "prohibited" flag was a stale whitelist.
-- **Only Flight Systems needs full minify** (`minify=full` in `Flight Systems.mdk.ini`). The other MDK2 scripts use `minify=none` so the deployed script stays readable. After a build, check the deployed `script.cs` is under 100,000 characters; step up to `lite` or `full` only when a script gets close.
+- **Only Flight Systems, AMSW and AMSM need full minify** (`minify=full` in their `.mdk.ini`). The other MDK2 scripts use `minify=none` so the deployed script stays readable. After a build, check the deployed `script.cs` is under 100,000 characters; step up to `lite` or `full` only when a script gets close.
 - **SE sprite rules.**
   - A `TEXT` sprite's `RotationOrScale` is a font scale (about 28.8 px of line height per 1.0).
   - Sprite coordinates are on the texture; the visible area starts at `(TextureSize - SurfaceSize) / 2`.
