@@ -179,3 +179,8 @@ Worker state codes reported to AMSM (Shared/AmsProtocol.cs constants StIdle..StS
 2. Mother LCD / Echo: a `HELP: <worker> STUCK GPS:<worker> STUCK:x:y:z:` line per stuck worker below the warnings, the Alert card turns on, and the alert line shows `HELP <worker> STUCK`.
 3. Dispatch: `ReadyForLaunch` and `DeliverShafts` skip help-calling workers, so no JOB or SHF is sent to them automatically.
 4. Clearing: `dock`, `recall`, `stop` or `skip` from the mother (or any argument on the worker PB) clears the worker's alarm. Its next STAT drops the HELP line.
+
+## Same-row gap cause (2026-12-29, sixth pass)
+1. The world save after the last job showed the plan locked at 11.75 x 5.75 m: both workers reported HullW 11.5 / HullH 5.5 in REG, because their ladder trim never finished in game (instruction budget, see AMSW.md sixth pass). The mother takes the largest reported spacing, so the whole job used 11.75 m between same-row shafts.
+2. Workers now finish the trim over the first few runs after a recompile and re-send REG, so the mother's registry gets 7.75 x 4.85 m for the Nau Miner. A new `mine` (`TryMine` → `TryReadSpacing`) always rebuilds the plan from the spacing in the registry at that moment; nothing from an older job is reused. A running job keeps its spacing.
+3. Shaft order is unchanged: nearest open cell to (0,0) by ring, ties in queue order, subject to the hull-separation check (`ConflictsWithBlockers`, 0.25 m floor). With correct spacing the same-row neighbour at 7.75 m passes the check (7.75 - 7.5 = 0.25 m), so neighbours can be mined together.
