@@ -211,3 +211,13 @@ Daniel's report: the sideways gap between hulls was over 2.5 m (a large-grid arm
 6. **Negative gaps**: hulls overlap. Pairs that overlap by more than `TouchTol` (0.1 m) on both axes fall back to the depth stagger (LIM limits, ninth/eighth pass). Down to -0.1 m same-row neighbours still work side by side.
 7. **LCD**: under the "Job #" line the mother shows `Spacing <sideways>x<row>m gap H<+/-> V<+/->` for the locked job.
 8. **Nau Miner default**: 7.5 x 4.6 m (hulls just touching sideways; the drills cut 6.6 m, so about 0.9 m of rock stays between cuts in a row; rows are cut-limited at 4.6 m, 0.6 m clear between hulls vertically). Not tested in game.
+
+## Honeycomb (brick) lattice for every job (2026-12-30) (`AMSM/Domain/ShaftPlan.cs`, `Features/MiningCoord.cs`)
+Daniel's decision: staggered rows are the default for every head. This supersedes the hex/rect lattice split in sections 3-4 and the tenth-pass 0.866 note.
+1. **Lattice**: one rectangular (q, r) lattice, `SpacingY` = row pitch, odd rows shifted `RowShiftX = SpacingX / 2` (always set at `mine`), `ColShiftY = 0`. The axial hex lattice, `Hex` flag and hex rings are gone; the plan line still writes 0 in the old hex field and jobs send hex = 0 to workers. A job saved by the old script with hex = 1 must be restarted (`recall`, `scan`, `mine`).
+2. **Pitch at `mine`** (`TryReadSpacing`): sideways = max(largest worker SpacingX, max left + max right hull reach) + GapHorizontal; rows = max(largest worker SpacingY (the worker's nested cut pitch, AMSW.md), max down + max up hull reach) + GapVertical. `MarkHeads` holds a worker only if its own pitch is larger than the locked pitch minus the gaps (no hex/rect mismatch any more).
+3. **Centre-out picking**: `CellDist` is the squared distance of the shaft centre from (0,0) in metres (`CellOffset`), so the nearest open shaft wins with any row pitch and offset. `SeedRing(n)` opens every cell within n x min(SpacingX, SpacingY) of (0,0).
+4. **Neighbours** (`AcceptResult` expand): six brick neighbours, q +/- 1 in the row and two in each adjacent row (q and q + 1 above/below an odd row, q - 1 and q for an even row).
+5. NeighborStagger, `ConflictsWithBlockers` and the hover lanes use `CellOffset`, so they follow the brick lattice unchanged. LCD `Spacing WxHm gap H.. V..` shows the row pitch.
+6. Barge jam (2026-12-30): not a pitch or hull bug. REG values were final (hull 7.5 x 4.5 m, re-sent when the hull scan finished; side pitch 8.6 m, rows 5.6 m). A worker hopped diagonally between rows at the face across the shared neighbour's mouth (fixed in AMSW: same-row hops only).
+7. Deployed AMSM `script.cs`: 94,196 characters (was 94,930).
