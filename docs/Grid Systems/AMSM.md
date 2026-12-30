@@ -221,3 +221,9 @@ Daniel's decision: staggered rows are the default for every head. This supersede
 5. NeighborStagger, `ConflictsWithBlockers` and the hover lanes use `CellOffset`, so they follow the brick lattice unchanged. LCD `Spacing WxHm gap H.. V..` shows the row pitch.
 6. Barge jam (2026-12-30): not a pitch or hull bug. REG values were final (hull 7.5 x 4.5 m, re-sent when the hull scan finished; side pitch 8.6 m, rows 5.6 m). A worker hopped diagonally between rows at the face across the shared neighbour's mouth (fixed in AMSW: same-row hops only).
 7. Deployed AMSM `script.cs`: 94,196 characters (was 94,930).
+
+## Copied Storage keeps settings only (2026-12-30) (`Shared/AmsProtocol.cs` → `CopiedStore`, `AMSM/Program.cs` → `Save`/`LoadStorage`)
+- PB Storage travels with blueprints, pastes and projections, but block IDs change on paste. A pasted mother used to load the original's worker rows (`W|`) and job, list those workers and send them orders that no live PB receives.
+- `Save()` now writes `I|<this PB id>` first. When `LoadStorage()` sees another id there, it loads only player settings: depth (`D|`), job ore mask (`O|`) and catalog marks (`G|`). Lidar target, workers, plan, job closing, menu snapshot and seat-hold lines are dropped.
+- Every load also drops worker rows whose mother connector id no longer exists on the construct (older copies without `I|`, or a removed connector). Live workers re-register through REG.
+- Size: AMSM 94,232 -> **94,635**.
