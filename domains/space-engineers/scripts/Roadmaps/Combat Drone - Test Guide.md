@@ -1,13 +1,13 @@
 # Combat Drone — Test Guide (31 Dec 2026)
 
-How to test what is built so far (updated 31 Dec, 22:45: test 3.21 runtime load): Raycast Test, docking (Dock Pilot + Dock Control) and the Combat Drone Escort role v1. Grid Systems branch `refactor/consolidate-system-scripts` (commits up to `7601297`). The full logic of each script is in `docs/Grid Systems/` (see section 4).
+How to test what is built so far (updated 31 Dec, 23:00: test 3.10 per-axis hull box, 3.21 runtime load): Raycast Test, docking (Dock Pilot + Dock Control) and the Combat Drone Escort role v1. Grid Systems branch `refactor/consolidate-system-scripts` (commits up to `7601297`). The full logic of each script is in `docs/Grid Systems/` (see section 4).
 
 ---
 
 ## 1. Project context
 
 ### 1.1 Why this exists
-1. **AMS lessons**: AMSW/AMSM (mining) taught a lot about docking a drone on a moving carrier: beacons with prediction, retreat/hold when the carrier manoeuvres, a cone for direct docking, routing around the carrier, the hull from real blocks (the ladder lesson), holding clear of asteroids near the dock, tracking a turning carrier while undocking. Those lessons are reused here, without the stuck logic.
+1. **AMS lessons**: AMSW/AMSM (mining) taught a lot about docking a drone on a moving carrier: beacons with prediction, retreat/hold when the carrier manoeuvres, a cone for direct docking, routing around the carrier, the hull size (the ladder lesson; now the construct's bounding box per axis), holding clear of asteroids near the dock, tracking a turning carrier while undocking. Those lessons are reused here, without the stuck logic.
 2. **Hive replaced**: the old Hive Systems (SmartGridAI) escort script is replaced by Combat Drone. Hive is knowledge only (open broadcasts, fixed names, no docking).
 3. **Docking split out to save characters**: AMSW and AMSM sit near the 100k limit. Docking now lives in two separate scripts (Dock Pilot on the drone, Dock Control on the carrier), so drone roles and a later AMS v2 do not each carry it.
 
@@ -38,7 +38,7 @@ How to test what is built so far (updated 31 Dec, 22:45: test 3.21 runtime load)
 ### 1.5 Build order and where we are
 1. Raycast Test — built.
 2. Shared prep (common code, copy stamp, grid geometry, capped lidar charge) — built.
-3. Dock Control + Dock Pilot — built (first slice `cda4d9c`, rest `e40a0b0`: turning-carrier undock, transit avoidance and mother dodge, real-block hull, asteroid hold near the dock).
+3. Dock Control + Dock Pilot — built (first slice `cda4d9c`, rest `e40a0b0`: turning-carrier undock, transit avoidance and mother dodge, asteroid hold near the dock; `1a88cc2`: hull = construct bounding box per axis).
 4. Combat Drone Escort role v1 — built (`7601297`). **← you are here: testing.**
 5. TargetControl hub — next.
 6. Designators in TargetControl.
@@ -152,11 +152,12 @@ Hangars; TargetControl hub (rock list, recall/launch from there); designators; A
 - **See**: a sidestep note from avoidance, then `To high approach`; with the carrier closing: `Dodge mother (N m/s)`.
 - **Pass**: no contact; it resumes the approach. Beyond 2 km with no rocks it uses DeepSpaceSpeed.
 
-### 3.10 Real-block hull (new)
-- **Goal**: the hull radius ignores ladders and other thin add-ons.
-- **Steps**: add a long ladder/railing or an antenna mast to a drone; recompile Dock Pilot and Combat Drone.
-- **See**: `Hull radius X m` in both Echos (no `(box)`); X close to the body, not the mast.
-- **Pass**: hover and waiting spots are no longer pushed out by the add-on.
+### 3.10 Per-axis hull box (new)
+- **Goal**: the hull is the construct's bounding box measured per axis (width, height, length along the connector axis), never one radius, so long thin drones are not treated like big spheres.
+- **Steps**: 1) Dock a long, narrow drone (e.g. 3 × 3 × 15 m) and a square one. 2) Recompile Dock Pilot, Dock Control and Combat Drone. 3) Watch the hover point, the waiting spots and two drones docking on neighbouring connectors.
+- **See**: Dock Pilot Echo `Hull box W x H x L m (W x H x L, connector axis)`; Combat Drone `Hull box W x H x L m (W x H x L)` (controller frame). The long drone's hover point and waiting spot are spaced by its real width/length, not by its diagonal.
+- **Pass**: no contact with the carrier or each other; neighbouring lanes are not blocked by a thin drone's diagonal. Note: a ladder or antenna mast now counts as part of the box (by design; hangar landings may need real blocks later).
+- **Fail / capture**: both Echos, Dock Control Echo, screenshots of the spots and lanes, a save.
 
 ### 3.11 Asteroid near the dock (new)
 - **Goal**: a rock next to the connector is not treated like a grid.
@@ -233,7 +234,7 @@ Hangars; TargetControl hub (rock list, recall/launch from there); designators; A
 ## 4. Known limits / not yet built, and where the logic lives
 
 ### 4.1 Known limits
-1. Hull trim is not resumable across ticks (budget fallback to the construct box, retried).
+1. The hull is the construct's bounding box: masts, ladders and other add-ons make it bigger (no real-block trim; hangars may need it later).
 2. A voxel ahead after 4 m during a launch hands the ship back early (no transit back-out).
 3. Look-ahead: one raycast per tick; a cone miss is taken as clear to that distance; cameras must face the remote control's forward; on short legs the drone does not turn its nose, so look-ahead can lag when moving sideways (speed is then capped low).
 4. Ammo % = weapon inventory volume vs capacity (approximate per ammo type).

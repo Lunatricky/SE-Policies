@@ -32,7 +32,7 @@ Plan for the Combat Drone script (first role: Escort) and the scripts around it,
     - Curving paths: short, frequent fanned scans. Hull-edge rays.
     - **Rock list** lives in TargetControl (carrier side): each asteroid is stored as its **bounding box only** and the whole box is avoided; no hit-point refinement. Grid AI collision avoidance gives no data.
 12. **Autonomous drones**: no LCDs or tags; short cached Echo plus status to the carrier.
-13. **Hull from real blocks** (AMS ladder lesson), kept for hangar landings.
+13. **Hull = the construct's bounding box used per axis** (width, height, length along the connector axis; decided 31 Dec, 22:45, replacing the real-block walk). Hangar landings may need real blocks later.
 14. **Shared code** in Grid Systems `Shared/` when it makes sense (like `SeatHold.cs`).
 15. **Offensive and S&D** later, as Combat Drone roles (separate scripts only if size demands).
 16. **Test harness** later; its first item: do camera raycasts hit asteroids at 0.5 / 1 / 2 / 3 km, in single player and on a server.
@@ -118,7 +118,7 @@ Plus Flight Systems for the pilot and AMSM when mining.
 
 1. **Test harness item 1**: camera raycasts vs asteroids at 0.5 / 1 / 2 / 3 km, single player and server.
 2. **Low-risk Shared prep**: `Shared/Common.cs` (Yes/No), copy stamp, grid geometry, capped lidar charge. No AMS behavior change; check AMS sizes after.
-3. **Dock Control + Dock Pilot** (copy-adapted): beacons, connector assign/share/reassign, corridor locks, launch chain (Dock Control enables Dock Pilot through the connector; Dock Pilot toggles Combat Drone and itself). **Status:** built 2026-12-31: first slice Grid Systems cda4d9c; rest (turning-carrier undock frame, transit avoidance and mother dodge, real-block hull in `Shared/GridGeom.Hull`, asteroid hold near the dock) e40a0b0. Hangars stay for later. Logic in docs/Grid Systems/Dock Control.md and Dock Pilot.md.
+3. **Dock Control + Dock Pilot** (copy-adapted): beacons, connector assign/share/reassign, corridor locks, launch chain (Dock Control enables Dock Pilot through the connector; Dock Pilot toggles Combat Drone and itself). **Status:** built 2026-12-31: first slice Grid Systems cda4d9c; rest (turning-carrier undock frame, transit avoidance and mother dodge, asteroid hold near the dock) e40a0b0; hull = construct bounding box per axis 1a88cc2 (the real-block walk from e40a0b0 was removed). Hangars stay for later. Logic in docs/Grid Systems/Dock Control.md and Dock Pilot.md.
 4. **Combat Drone, Escort role** (v1 decisions in H): binding/IGC, patrol slots, refuel at 10 % via Dock Pilot, engaging with AI blocks or turrets only, fleet broadcast, asteroid look-ahead. **Status:** v1 built 2026-12-31 (Grid Systems 7601297; logic in docs/Grid Systems/Combat Drone.md, carrier side in Dock Control.md).
 5. **TargetControl hub**: switch to full minify; carrier logic (drone registry, slots, recall/launch through Dock Control, status, enemy-report relay); rock list (asteroid bounding boxes).
 6. **Designators in TargetControl**: rotor/hinge lidar lock, capped charge, scan budget; tracks shared with Combat Drone and missiles.
@@ -153,7 +153,7 @@ Plus Flight Systems for the pilot and AMSM when mining.
 2. Direct dock from a cone; co-moving grids in the mother's box ignored; hold on a beacon jump and slide back onto the axis.
 3. Undock/launch: clear the mother, re-enable Combat Drone, then turn itself off.
 4. Docked: power mode, then turn off Combat Drone and itself.
-5. Hull from real blocks (also used for hangars later).
+5. Hull = construct bounding box per axis (real blocks maybe later for hangars).
 
 ### F.5 Combat Drone, Escort role
 1. Patrol slots around the mother; follow with velocity feedforward; route around her box.
