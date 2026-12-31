@@ -1,8 +1,8 @@
 # Grid Systems — Dock Control logic reference
 
-- New MDK2 project (2026-12-31), Grid Systems `cda4d9c`, branch `refactor/consolidate-system-scripts`. Deploy folder `Dock Control`, full minify, **22,236 chars** deployed (Grid Systems `7601297`: escort link).
+- New MDK2 project (2026-12-31), Grid Systems `cda4d9c`, branch `refactor/consolidate-system-scripts`. Deploy folder `Dock Control`, full minify, **22,948 chars** deployed (Grid Systems `cbf200e`: runtime readout).
 - Mother side of docking for any role (Combat Drone first; AMS v2 later). Copy-adapted from AMSM `DockBeacon.cs` / `MiningCoord.cs`; current AMSM keeps its own docking. Partner: `Dock Pilot.md`. Plan: `domains/space-engineers/scripts/Roadmaps/Combat Drone.md` (F.3).
-- Shared: `Common`, `Mini`, `DockAxes`, `ScriptIni`, `RepeatIgcSender`, `CopyStamp`, `FleetMsg`, `GridGeom`, `DockProtocol`, `EscortProtocol` (see `Shared.md`).
+- Shared: `Common`, `Mini`, `DockAxes`, `ScriptIni`, `RepeatIgcSender`, `CopyStamp`, `FleetMsg`, `GridGeom`, `DockProtocol`, `EscortProtocol`, `RunStats` (see `Shared.md`).
 
 ## Setup
 Put it on a PB on the carrier. Nothing else is needed: every connector on the carrier's construct takes ships, except ejectors (ThrowOut) and names containing `[NoDock]`. A ship controller is used for velocity and turn rate; without one the velocity is estimated from position and the turn rate is 0.
@@ -33,6 +33,17 @@ Put it on a PB on the carrier. Nothing else is needed: every connector on the ca
 9. **Connector sharing for refuel**: once a second, if a ship has waited 5 s, no connector is free and no launch is running, the fullest docked ship at or above ReadyPct (lowest of battery charge and hydrogen fill; 1 when it has neither) is launched. Its drone script carries on with its mission.
 11. **Escorts** (`Features/Escorts.cs`, plan section H): Combat Drones broadcast ESTA every StatusSec with this PB's id (fleet awareness; others are ignored); an escort silent for ShipTimeoutSec is dropped (docked escorts are off, so they drop too). Once a second each escort gets an MSTA unicast (repeated back to back): her box centre, velocity, box radius, the patrol pole, its slot (index of its grid EntityId in the sorted list of escorts) and slot count, and the mode (P patrol / R recall). The pole is world-fixed: her travel direction when first needed (her Up when still), re-tilted to her travel direction only after it stayed more than 30° off for 5 s at 5 m/s or more. While escorts are registered the PB runs at Update10 (Update1 while messages repeat).
 12. **Echo** (cached, 1 s): connectors (free), each bound ship's state, cleared / spot / launch queued, each escort (intent, recall, fuel %, ammo %), last note.
+13. **Runtime readout** (`Shared/RunStats.cs`, Flight Systems' format, Grid Systems `cbf200e`): appended to the cached Echo:
+```
+Local Max
+Runtime: 0.1234 Ms
+Instructions: 1234
+
+Average
+Runtime: 0.0456 Ms
+Instructions: 567
+```
+Runtime = `Runtime.LastRunTimeMs` (the previous run), instructions = this run at the end of Main. Average: rolling, 1/32 per run. Peak: the higher of the current and the previous 200-run window (decays after at most 400 runs). No allocation per run; the text is written only when the Echo is rebuilt. No Task line (Dock Control has no single state). Echo rebuilt once a second while running; at UpdateFrequency None it only runs on IGC or arguments.
 
 ## Not built yet
 Hangars; the escort registry and commands move to the TargetControl hub later; fleet broadcast; known-rock list; rotating spots with her turn beyond the box frame.

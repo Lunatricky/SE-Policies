@@ -1,8 +1,8 @@
 # Grid Systems — Dock Pilot logic reference
 
-- New MDK2 project (2026-12-31), Grid Systems `cda4d9c`, step 3 finished in `e40a0b0`, branch `refactor/consolidate-system-scripts`. Deploy folder `Dock Pilot`, full minify, **43,077 chars** deployed (Grid Systems `7601297`: hand-back passes the carrier id).
+- New MDK2 project (2026-12-31), Grid Systems `cda4d9c`, step 3 finished in `e40a0b0`, branch `refactor/consolidate-system-scripts`. Deploy folder `Dock Pilot`, full minify, **43,793 chars** deployed (Grid Systems `cbf200e`: runtime readout).
 - Drone side of docking and launch, copy-adapted from AMSW `DockingOps.cs`, `MiningOps.cs` (undock), `FlightControl.cs` (point flight, docked power mode); current AMSW keeps its own. Partner: `Dock Control.md`. Drone script hand-off: `Combat Drone.md`.
-- Shared: `Common`, `Mini`, `DockAxes`, `ScriptIni`, `RepeatIgcSender`, `CopyStamp`, `FleetMsg`, `GridGeom`, `DockProtocol`, `FlightMath` (see `Shared.md`).
+- Shared: `Common`, `Mini`, `DockAxes`, `ScriptIni`, `RepeatIgcSender`, `CopyStamp`, `FleetMsg`, `GridGeom`, `DockProtocol`, `FlightMath`, `RunStats` (see `Shared.md`).
 
 ## Setup
 Put it on a PB on the drone. Blocks come from the drone's own construct (never the carrier): a remote control first (else any controller), a connector named "Dock" first (else the first non-ejector, or the connected one), thrusters, gyros, batteries, hydrogen tanks, the first sensor (optional; without one the path is not watched), and the drone script PB (Custom Data starting `[<DroneScript>:`). Hull from real blocks (`GridGeom.Hull`, AMSW TrimHull / hull profile): up to 6 thin add-on layers (ladders, rails, antennas: filled cells ≤ face/8 and no block on the cell) are trimmed off each side, mechanical subgrid boxes are added, and the radius is the farthest occupied corner per layer from the box centre. Recomputed only when the grid's bounds change; if the instruction budget runs short it falls back to the construct box and retries (up to 4 times) on later ticks. Echo shows `Hull radius X m` (`(box)` while on the fallback).
@@ -41,6 +41,18 @@ Idle → Requesting → Waiting (spot n) / Approaching → Final descent → Doc
 15. **Hand-back**: overrides cleared, dampeners on, DREL (L launched / A aborted), drone script PB turned on and run with the argument (`launched <Dock Control PB id>` after a launch, so Combat Drone binds to this carrier; retried each tick up to 1 s), then this PB turns itself off after the repeats.
 16. **Heartbeat**: DSTA to Dock Control and DPHB to the drone script PB (tag `DockPilot`) every second while active.
 17. **Storage**: `I|` copy stamp + `P|state|carrier|connector|frame|axis|up axis`. A reload mid-flight asks again; a reload mid-launch restarts as Idle.
+18. **Runtime readout** (`Shared/RunStats.cs`, Flight Systems' format, Grid Systems `cbf200e`): appended to the cached Echo:
+```
+Local Max
+Task: <state at the peak>
+Runtime: 0.1234 Ms
+Instructions: 1234
+
+Average
+Runtime: 0.0456 Ms
+Instructions: 567
+```
+Runtime = `Runtime.LastRunTimeMs` (the previous run), instructions = this run at the end of Main. Average: rolling, 1/32 per run. Peak: the higher of the current and the previous 200-run window (decays after at most 400 runs). No allocation per run; the text is written only when the Echo is rebuilt. Echo rebuilt twice a second while active (frozen while the PB idles).
 
 ## Not built yet
 Hangars; recall by the carrier (Combat Drone asks Dock Pilot to dock); hull trim is not resumable across ticks (budget fallback to the box instead).

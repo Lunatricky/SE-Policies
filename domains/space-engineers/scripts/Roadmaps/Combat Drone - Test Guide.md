@@ -1,6 +1,6 @@
 # Combat Drone — Test Guide (31 Dec 2026)
 
-How to test what is built so far: Raycast Test, docking (Dock Pilot + Dock Control) and the Combat Drone Escort role v1. Grid Systems branch `refactor/consolidate-system-scripts` (commits up to `7601297`). The full logic of each script is in `docs/Grid Systems/` (see section 4).
+How to test what is built so far (updated 31 Dec, 22:45: test 3.21 runtime load): Raycast Test, docking (Dock Pilot + Dock Control) and the Combat Drone Escort role v1. Grid Systems branch `refactor/consolidate-system-scripts` (commits up to `7601297`). The full logic of each script is in `docs/Grid Systems/` (see section 4).
 
 ---
 
@@ -208,6 +208,25 @@ Hangars; TargetControl hub (rock list, recall/launch from there); designators; A
 - **Steps**: carrier flying at 50–100 m/s toward an asteroid field with drones patrolling or moving to their slots.
 - **See**: `Look-ahead: N cam, clear X m, rocks K`; `Rock ahead N m` when a rock is seen; drones go round it.
 - **Pass**: no drone hits a rock; speed is capped only when the clear distance drops (scans behind). **Fail**: capture Echo, the camera layout and a save.
+
+### 3.21 Runtime load: 3–4 drones docking at once
+- **Goal**: know what docking costs on a server before the fleet grows.
+- **Steps**: 1) Carrier with 3–4 connectors, 3–4 drones 300–500 m out. 2) Run `dock` on all of them within a few seconds. 3) Watch each PB's Detailed Info during the approach and the final descent; note the numbers again at launch (`launch` on Dock Control). 4) Repeat on the server.
+- **See**: at the end of each Echo (Dock Pilot, Dock Control, Combat Drone):
+  ```
+  Local Max
+  Task: Approaching
+  Runtime: 0.1234 Ms
+  Instructions: 1234
+
+  Average
+  Runtime: 0.0456 Ms
+  Instructions: 567
+  ```
+  (Dock Control has no Task line.) Average is rolling; Local Max is the highest of the last 200–400 runs and its Task is the state it happened in.
+- **Note down**: average and peak ms plus instructions per script, single player and server, and the Task at the peak.
+- **Compare**: the game's hard limit is 50,000 instructions per run (the script stops with "too complex" above it). Server PB limiter plugins usually throttle or switch off a PB whose *average* runtime stays above a set budget, often somewhere around 0.3–1 ms per tick; ask for your server's exact setting. Dock Pilot runs at Update1 only while docking, Dock Control at Update1 only while ships dock or launch.
+- **Pass**: every average well under your server's budget and peaks far below 50,000 instructions. **Fail / capture**: the Echo of the script with the highest numbers, how many drones were docking, and a save.
 
 ---
 

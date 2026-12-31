@@ -1,8 +1,8 @@
 # Grid Systems — Combat Drone logic reference
 
-- MDK2 project (created as Escort Drones in `9e356aa`, renamed in `22c5138`), branch `refactor/consolidate-system-scripts`. Deploy folder `Combat Drone`, full minify, **28,369 chars** deployed. Escort role v1: Grid Systems `7601297` (31 Dec 2026).
+- MDK2 project (created as Escort Drones in `9e356aa`, renamed in `22c5138`), branch `refactor/consolidate-system-scripts`. Deploy folder `Combat Drone`, full minify, **29,082 chars** deployed. Escort role v1: Grid Systems `7601297`; runtime readout `cbf200e` (31 Dec 2026).
 - Plan and decisions: `domains/space-engineers/scripts/Roadmaps/Combat Drone.md` (sections B, H). Partners: `Dock Pilot.md` (docking and launch on this ship), `Dock Control.md` (carrier: docking, escort registry, commands). TargetControl hub later.
-- Shared: `Common`, `Mini`, `ScriptIni`, `RepeatIgcSender`, `CopyStamp`, `FleetMsg`, `GridGeom`, `CappedLidar`, `DockProtocol`, `EscortProtocol`, `FlightMath` (see `Shared.md`).
+- Shared: `Common`, `Mini`, `ScriptIni`, `RepeatIgcSender`, `CopyStamp`, `FleetMsg`, `GridGeom`, `CappedLidar`, `DockProtocol`, `EscortProtocol`, `FlightMath`, `RunStats` (see `Shared.md`).
 - Layout: `Program.cs` wires; `Domain/` Settings, Blocks (scan, grid AI setup), State (states, clock, storage, commands); `Features/` Comms, Targets, Supply, Flight, LookAhead, DockHandoff, StatusEcho; `UseCases/EscortMission.cs` the state machine.
 
 ## Setup
@@ -38,6 +38,18 @@ Unbound → Patrol (on station, coasting) / Intercept / Engage / To last known /
 11. **Look-ahead** (plan B.11): forward cameras, one raycast per tick at most, only while our own flight is active. Straight path (heading within 3°): long scans at ScanRange on a rotating golden-angle cone (hull radius + 10 m, widening 1 % with distance); curving: short fanned scans (200–800 m); every 5th ray a hull-edge ray (600 m). A miss confirms the path clear to that distance; the clear distance shrinks as we fly. Voxel hits are kept as rocks (bounding box, avoided whole by a detour point); grid hits only shorten the clear distance. Safety net: speed capped only when the clear distance is less than stopping distance + 50 m. Camera charge capped at ScanRange + 200 m (`CappedLidar`), off when not flying.
 12. **Hull**: `GridGeom.Hull` (real blocks, ladder trim) with the construct box as fallback; radius used for look-ahead rays and rock detours.
 13. **Dock hand-off and on/off chain** (unchanged): see `Dock Pilot.md`; while Dock Pilot holds the ship the DPHB heartbeat must arrive (10 s quiet → take the ship back).
+14. **Runtime readout** (`Shared/RunStats.cs`, Flight Systems' format, Grid Systems `cbf200e`): appended to the cached Echo:
+```
+Local Max
+Task: <state at the peak>
+Runtime: 0.1234 Ms
+Instructions: 1234
+
+Average
+Runtime: 0.0456 Ms
+Instructions: 567
+```
+Runtime = `Runtime.LastRunTimeMs` (the previous run), instructions = this run at the end of Main. Average: rolling, 1/32 per run. Peak: the higher of the current and the previous 200-run window (decays after at most 400 runs). No allocation per run; the text is written only when the Echo is rebuilt. Task = the mission state. Echo rebuilt once a second.
 
 ## Not built yet
 Rock list from TargetControl; avoiding AMSM's job volume; better target choice than nearest; offensive and S&D roles; planets/gravity; hangars.
