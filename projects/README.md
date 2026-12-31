@@ -10,7 +10,7 @@ Each folder is a short sheet plus the project docs that still live in this libra
 | ClassicGames | `Lunatricky/ClassicGames` | [`classic-games/`](classic-games/README.md) |
 | Flight Systems | `Lunatricky/FlightSystems` | [`flight-systems/`](flight-systems/README.md) |
 | Grid Systems | `Lunatricky/SE-script-GridSystems` | [`grid-systems/`](grid-systems/README.md) |
-| Escort Drones | `Lunatricky/SE-script-GridSystems` | [`escort-drones/`](escort-drones/README.md) |
+| Combat Drone (formerly Escort Drones) | `Lunatricky/SE-script-GridSystems` | [`combat-drone/`](combat-drone/README.md) |
 | Missiles | `Lunatricky/Missiles` | [`missiles/`](missiles/README.md) |
 | Railgun-GAU | `Lunatricky/Railgun-GAU` | [`railgun-gau/`](railgun-gau/README.md) |
 | SE Blueprint Organizer | `Lunatricky/SEBlueprintOrganizer` | [`se-app-blueprint-organizer/`](se-app-blueprint-organizer/README.md) |
