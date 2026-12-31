@@ -29,3 +29,4 @@ Rules: [`../policies/logic-docs.md`](../policies/logic-docs.md).
 | Grid Systems | Ship manager | [Grid Systems/Ship manager.md](Grid%20Systems/Ship%20manager.md) |
 | Grid Systems | Combat Drone | [Grid Systems/Combat Drone.md](Grid%20Systems/Combat%20Drone.md) |
 | Grid Systems | Raycast Test | [Grid Systems/Raycast Test.md](Grid%20Systems/Raycast%20Test.md) |
+| Grid Systems | Shared (new scripts) | [Grid Systems/Shared.md](Grid%20Systems/Shared.md) |

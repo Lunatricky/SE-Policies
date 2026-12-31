@@ -1,0 +1,13 @@
+# Grid Systems — Shared code for the new scripts
+
+Files in Grid Systems `Shared/` written for the new projects (Raycast Test, Combat Drone, Dock Control, Dock Pilot). AMSW and AMSM do **not** link them; they keep their own copies in `AmsProtocol.cs` (their deployed output is unchanged). Older shared files (`AmsProtocol.cs`, `RepeatIgcSender.cs`, `FlightMath.cs`, `SeatHold.cs`) are described in the AMSM, AMSW, Flight Systems and TargetControl logic files.
+
+| File | What it does |
+|---|---|
+| `Common.cs` | `const bool Yes/No` and `TxNl` ("\n") for the new scripts. |
+| `ScriptIni.cs` | Sectioned Custom Data: header `[<Script>: <PB id> ]`, then `[<Script> <Topic>]` sections. Reads the player's values (TryParse, clamped), drops the script's own old sections, writes a fresh ordered set; keeps other scripts' sections (empty ones too) and text after `---`; unparseable text that mentions the script is left alone (`Bad`). Script output keys via `Put`. |
+| `CopyStamp.cs` | `StampLine()` = `I|<PB EntityId>` (Storage line 1); `CopiedStorage()` is true when line 1 is another PB's stamp (pasted/projected copy), so the script starts fresh. No AMS `C|` fallback. |
+| `GridGeom.cs` | `GridBox` (one grid's cell OBB), `Construct` (grids joined by rotors/hinges/pistons/wheels; connector and gear docks not followed), `ConstructBox` (union OBB in a reference grid's axes), `ClearAlong` (distance along an axis until a box is cleared + margin), `InBox` (point inside a grown box). Adapted from the AMS helpers. |
+| `CappedLidar.cs` | Capped camera charge: `Tick` switches EnableRaycast on only below `Cap` and off at it; `Off`; `SecondsTo(cam, range)` = (range - available) / (RaycastTimeMultiplier x 1000), -1 when the multiplier is 0. |
+| `FleetMsg.cs` | Versioned message header `<KIND>|<version>|<seq>|...` (version "1"); `Is(parts, kind, minFields)` accepts only matching kind and version; `Seq`. |
+| `RepeatIgcSender.cs` | (existing) back-to-back tick repeats and sequence dedup; needs `Yes/No` (from `Common.cs` in the new scripts). |
