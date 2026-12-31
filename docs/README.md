@@ -27,3 +27,4 @@ Rules: [`../policies/logic-docs.md`](../policies/logic-docs.md).
 | Grid Systems | Where's Waldo | [Grid Systems/Where's Waldo.md](Grid%20Systems/Where%27s%20Waldo.md) |
 | Grid Systems | RotorSkid | [Grid Systems/RotorSkid.md](Grid%20Systems/RotorSkid.md) |
 | Grid Systems | Ship manager | [Grid Systems/Ship manager.md](Grid%20Systems/Ship%20manager.md) |
+| Grid Systems | Escort Drones | [Grid Systems/Escort Drones.md](Grid%20Systems/Escort%20Drones.md) |
