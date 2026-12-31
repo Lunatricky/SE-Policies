@@ -1,10 +1,10 @@
-# Escort Drones (31 Dec 2026, updated 15:40)
+# Combat Drone (31 Dec 2026, updated 18:10)
 
-Plan for the escort drones and the scripts around them, in Grid Systems (branch `refactor/consolidate-system-scripts`). Only the Escort Drones scaffold exists; nothing below is built until you approve it. Layout can change later once the scripts are solid; section C gives the numbers to choose with now. Reply by section and number.
+Plan for the Combat Drone script (first role: Escort) and the scripts around it, in Grid Systems (branch `refactor/consolidate-system-scripts`). Only the Combat Drone scaffold exists; nothing below is built until you approve it. Layout can change later once the scripts are solid; section C gives the numbers to choose with now. Reply by section and number.
 
 ## A. What exists now
 
-1. **Scaffold** (Grid Systems `Escort Drones/`, commit `9e356aa`): MDK2 project (C# 6, full minify, `interactive=DoNothing`), `Program.cs` wires only, `UseCases/EscortMission.cs` placeholder, `Features/StatusEcho.cs` cached Echo, link to `Shared/RepeatIgcSender.cs`. Deployed 460 chars.
+1. **Scaffold** (Grid Systems `Combat Drone/`, created as Escort Drones in `9e356aa`, renamed in `22c5138`; deploy folder `Combat Drone`): MDK2 project (C# 6, full minify, `interactive=DoNothing`), `Program.cs` wires only, `UseCases/EscortMission.cs` placeholder, `Features/StatusEcho.cs` cached Echo, link to `Shared/RepeatIgcSender.cs`. Deployed 488 chars.
 2. **Hive Systems (SmartGridAI)**, reused as knowledge only: one `Program.cs` (15,038 chars, minify none): blocks by fixed names, turret lock beats IGC targets, open `TARGET_COORDS` / `HOME_COORDS` broadcasts, RC autopilot to target or home, AI Flight behavior toggling. No formation, patrol, docking, binding or repeated IGC sends. Unmerged branches `Drone_Distribution` (state-machine refactor start) and `radar_logic` (radar IGC; "Burst IGC no longer works"), both Apr 2026.
 3. **Design notes** (`research/02-combat-hive-prompt.md`, not built): Formation / Stance / Mission axes, AI intercept pipeline then lidar/turret lock, bind to first mother packet. Formation/Stance/Mission belong to the later offensive and S&D roles.
 
@@ -19,23 +19,24 @@ Plan for the escort drones and the scripts around them, in Grid Systems (branch 
    - **Dock Pilot** (drone PB): docking **and** undocking/launch.
    - **Dock Control** (mother PB, own script): connectors, connector sharing, corridor locks, dock beacons, later hangars. Shared by AMSM, escorts and future roles.
    - Carrier never drops a drone: a gone or busy connector gets a free one assigned, or the drone hovers and shares a connector with another drone for refuel.
-7. **Drone script**: possibly one multi-role script (escort now, offensive and S&D later) once docking moves out.
-8. **Carrier logic**: undecided between a separate **Escort Carrier** and merging it into a TargetControl-based fleet/targeting script (designators are mother-only). Numbers in C.
+7. **Combat Drone** is the one multi-role drone script: **Escort** is its first role; offensive and S&D come later as roles (split out only if size demands).
+8. **Carrier logic merges into TargetControl**, which becomes the combined-arms targeting hub: shares target information across scripts and grids (drones, missiles, designators). TargetControl switches to **full minify** when the merge happens. No separate Escort Carrier.
 9. **Performance**:
    - Idle scripts use `UpdateFrequency.None` and wake on IGC or arguments, or are turned off.
-   - Dock Pilot turns the Drone script off once docked, then itself. Dock Control enables Dock Pilot at launch through the connector. Dock Pilot re-enables the Drone script after clearing the mother.
+   - Dock Pilot turns the Combat Drone script off once docked, then itself. Dock Control enables Dock Pilot at launch through the connector. Dock Pilot re-enables the Combat Drone script after clearing the mother.
    - Heavy work spread across ticks; each script has a tick budget (instructions and ms shown in Echo).
 10. **Fleet awareness**: every role broadcasts position, velocity and intent at a low rate; Dock Control corridor locks for refuel traffic; AMSM shares the mining job volume so escorts keep out of it.
 11. **Asteroid look-ahead**:
     - No rough speed cap; only a safety-net slowdown when scans fall behind.
     - Straight paths: long scans (3 km+) along a rotating golden-angle cone (hull bounding radius + margin, widening with distance), tracking the remaining **confirmed clear distance**. Fewer raycasts, early steering at full speed, works with speed mods and after a jump.
     - Curving paths: short, frequent fanned scans. Hull-edge rays.
-    - The mother keeps a shared known-rock list. Grid AI collision avoidance gives no data.
+    - **Rock list** lives in TargetControl (carrier side): each asteroid is stored as its **bounding box only** and the whole box is avoided; no hit-point refinement. Grid AI collision avoidance gives no data.
 12. **Autonomous drones**: no LCDs or tags; short cached Echo plus status to the carrier.
 13. **Hull from real blocks** (AMS ladder lesson), kept for hangar landings.
 14. **Shared code** in Grid Systems `Shared/` when it makes sense (like `SeatHold.cs`).
-15. **Offensive and S&D** later (as roles in the Drone script or separate scripts, by size).
+15. **Offensive and S&D** later, as Combat Drone roles (separate scripts only if size demands).
 16. **Test harness** later; its first item: do camera raycasts hit asteroids at 0.5 / 1 / 2 / 3 km, in single player and on a server.
+17. **AMS stays as it is.** A docking-free AMS (AMSW/AMSM v2 on Dock Pilot/Dock Control) will be new projects later; old and new are maintained side by side.
 
 ## C. Layout options and measurements
 
@@ -56,7 +57,7 @@ Plan for the escort drones and the scripts around them, in Grid Systems (branch 
 | Railgun GAU | 62,070 | none | not built |
 | SmartGridAI (Hive) | 15,038 | none | not built |
 | GimbalCockpit | 7,582 | full | 7,582 |
-| Escort Drones | 460 | full | 460 |
+| Combat Drone (was Escort Drones) | 488 | full | 488 |
 
 ### C.3 Feature areas (full-minify chars, estimated)
 | Area | Source (where) | Est. |
@@ -86,7 +87,7 @@ Plan for the escort drones and the scripts around them, in Grid Systems (branch 
 | Combat Systems turret target pick | `Targeting.cs` | ~1,500 |
 | Railgun GAU rotors (angle set, not a tracking loop) | `GauRotors.cs` | ~1,100 (designator aim is new code) |
 
-### C.4 What moving docking out frees
+### C.4 What moving docking out frees (for the later AMS v2 projects; current AMS stays as is)
 1. **AMSW**: ~18,700 docking minus ~1,500 for the hand-off to Dock Pilot → **~17,000 freed** (range 14–21k) → about 81k.
 2. **AMSM**: ~10,100 minus ~1,000 hand-off to Dock Control → **~9,000 freed** (range 7–12k) → about 86–87k.
 
@@ -95,43 +96,34 @@ Plan for the escort drones and the scripts around them, in Grid Systems (branch 
 |---|---|---|---|
 | **Dock Pilot** (drone) | **30–40k** | +8–15k hangars | how much AMSW dock code is mining-specific; generic beacon protocol |
 | **Dock Control** (mother) | **20–30k** | +8–12k hangars | generic ship registry, corridor locks, known-rock list (new code) |
-| **Drone** (escort role) | **30–40k** | 55–80k with offensive + S&D | turrets-only engage flight, look-ahead, later roles unknown |
-| **Fleet/targeting** = TargetControl + designators + escort carrier | **50–60k** full minify | | at minify none ≈ 95–110k: over the limit unless TargetControl switches to full minify |
-| TargetControl + designators only | 42–46k (≈ 80–85k at none) | | designator aim loop is new |
-| **Escort Carrier** (separate) | **12–18k** | | registry/slots size |
+| **Combat Drone** (Escort role) | **30–40k** | 55–80k with offensive + S&D | turrets-only engage flight, look-ahead, later roles unknown |
+| **TargetControl hub** (chosen) = TargetControl + designators + carrier logic + rock list | **50–60k** full minify | | needs full minify (≈ 95–110k at none); rock boxes are small |
 
-## D. Recommendation
+## D. Layout (decided 31 Dec)
 
-1. **Docking**: Dock Pilot + Dock Control as decided. Build them new by copy-adapting AMS docking code and prove them with escorts first; move AMSW/AMSM onto them later in one pass with an in-game docking retest. Freed space: ~17k AMSW, ~9k AMSM.
-2. **Drone**: one multi-role **Drone** script, escort role first. Escort alone is ~30–40k, so offensive and S&D fit as roles at first; split a role out only if it passes ~85k. Renaming the project from Escort Drones to Drone is free now (scaffold only).
-   > Reply:
-3. **Carrier**: designators go into **TargetControl** (targeting, mother-only, fits at minify none). The escort carrier goes into a separate small **Escort Carrier** (12–18k) for now. Reasons:
-   - The merged fleet script fits only if TargetControl switches to full minify; its ini says it stays readable.
-   - Small scripts can idle on their own.
-   - Merging Escort Carrier into TargetControl later is a file move (same partial-class Features pattern); splitting a merged script later is harder.
-   Options: 1 separate Escort Carrier (recommended). 2 merge now and switch TargetControl to full minify.
-   > Reply:
-4. **Dock Control stays role-agnostic** (no escort logic in it), since AMSM and future roles share it.
-5. **Ease of change later**: script boundaries are cheap to move while the code is partial-class feature files; the **IGC protocols** (Dock Pilot ↔ Dock Control, Drone ↔ carrier, fleet broadcast) are what's costly to change once AMS uses them, so they get versioned message kinds from the start.
+1. **Docking**: **Dock Pilot** (drone PB, docking and undocking/launch) + **Dock Control** (mother PB, role-agnostic: connectors, sharing, corridor locks, beacons, later hangars). Built new by copy-adapting AMS docking code and proven with Combat Drone first. Current AMSW/AMSM keep their own docking.
+2. **Combat Drone**: one multi-role drone script, **Escort** role first; offensive and S&D later as roles; split a role out only if it passes ~85k.
+3. **TargetControl hub**: carrier logic (drone registry, slots, recall/launch through Dock Control, status), designators and the rock list merge into TargetControl, the combined-arms targeting hub sharing targets across scripts and grids, missiles included. TargetControl switches to full minify then (36k now at full minify; ~50–60k after).
+4. **AMS v2 later**: docking-free AMSW/AMSM v2 as new projects using Dock Pilot/Dock Control; current AMS maintained side by side.
+5. **Ease of change later**: script boundaries are cheap to move while the code is partial-class feature files; the **IGC protocols** (Dock Pilot ↔ Dock Control, Combat Drone ↔ TargetControl, fleet broadcast) get versioned message kinds from the start, because those are costly to change once several scripts use them.
 
 ### D.1 PBs running per ship (Update rates are planned)
 | Ship / state | Docked | Launch / dock | Patrol | Combat |
 |---|---|---|---|---|
-| Drone | **0** (Drone off, Dock Pilot off) | 1 (Dock Pilot) | 1 (Drone, Update10 + short Update1 scan bursts) | 1 (Drone, Update1 while engaging) |
-| Mother, escort fleet | Dock Control idle (None) + TargetControl + Escort Carrier at low rate | + Dock Control active (beacons Update10) | TargetControl + Escort Carrier | TargetControl + designators (Update1 aim) + Escort Carrier (+ MotherShip if missiles) |
-Plus Flight Systems for the pilot and AMSM when mining. Merging Escort Carrier into TargetControl saves one PB but not the per-tick work; instructions per tick matter more than PB count.
+| Combat Drone ship | **0** (Combat Drone off, Dock Pilot off) | 1 (Dock Pilot) | 1 (Combat Drone, Update10 + short Update1 scan bursts) | 1 (Combat Drone, Update1 while engaging) |
+| Mother | Dock Control idle (None) + TargetControl at low rate | + Dock Control active (beacons Update10) | TargetControl | TargetControl with designators (Update1 aim) (+ MotherShip if missiles) |
+Plus Flight Systems for the pilot and AMSM when mining.
 
 ## E. Build order
 
-1. **Test harness item 1**: camera raycasts vs asteroids at 0.5 / 1 / 2 / 3 km, single player and server (decides the look-ahead design).
+1. **Test harness item 1**: camera raycasts vs asteroids at 0.5 / 1 / 2 / 3 km, single player and server.
 2. **Low-risk Shared prep**: `Shared/Common.cs` (Yes/No), copy stamp, grid geometry, capped lidar charge. No AMS behavior change; check AMS sizes after.
-3. **Dock Control + Dock Pilot** (copy-adapted): beacons, connector assign/share/reassign, corridor locks, launch chain (Dock Control enables Dock Pilot through the connector; Dock Pilot toggles the Drone script and itself).
-4. **Drone, escort role**: binding/IGC, patrol slots, refuel at 10 % via Dock Pilot, engaging with AI blocks or turrets only, fleet broadcast, asteroid look-ahead.
-5. **Escort Carrier**: drone registry, slots, recall/launch through Dock Control, enemy-report relay, status.
-6. **Designators in TargetControl**: rotor/hinge lidar lock, capped charge, scan budget, tracks to Escort Carrier and drones.
-7. **Move AMSW/AMSM onto Dock Pilot/Dock Control** (frees ~17k / ~9k) with in-game regression; AMSM shares its job volume. Move this before step 4 if AMS needs new features soon (AMSW has ~2k left).
+3. **Dock Control + Dock Pilot** (copy-adapted): beacons, connector assign/share/reassign, corridor locks, launch chain (Dock Control enables Dock Pilot through the connector; Dock Pilot toggles Combat Drone and itself).
+4. **Combat Drone, Escort role**: binding/IGC, patrol slots, refuel at 10 % via Dock Pilot, engaging with AI blocks or turrets only, fleet broadcast, asteroid look-ahead.
+5. **TargetControl hub**: switch to full minify; carrier logic (drone registry, slots, recall/launch through Dock Control, status, enemy-report relay); rock list (asteroid bounding boxes).
+6. **Designators in TargetControl**: rotor/hinge lidar lock, capped charge, scan budget; tracks shared with Combat Drone and missiles.
+7. **New AMS v2 projects later** (AMSW/AMSM v2 on Dock Pilot/Dock Control); current AMS stays and is maintained side by side.
 8. **Later**: hangars, offensive and S&D roles, rest of the test harness.
-   > Reply:
 
 ## F. Phase details
 
@@ -154,22 +146,23 @@ Plus Flight Systems for the pilot and AMSM when mining. Merging Escort Carrier i
 2. Never drops a ship: reassign a free connector, or hover and share a connector in a refuel queue.
 3. Corridor locks for approach/launch lanes; hover spots spaced by hull.
 4. Enables Dock Pilot at launch through the connector; idles (None) when there is no dock traffic.
-5. Later: hangars; the shared known-rock list may live here or in the carrier.
+5. Later: hangars. (The rock list lives in TargetControl.)
 
 ### F.4 Dock Pilot (drone)
 1. Acceleration-based retreat vs hold (`DockAccelPct` style).
 2. Direct dock from a cone; co-moving grids in the mother's box ignored; hold on a beacon jump and slide back onto the axis.
-3. Undock/launch: clear the mother, re-enable the Drone script, then turn itself off.
-4. Docked: power mode, then turn off the Drone script and itself.
+3. Undock/launch: clear the mother, re-enable Combat Drone, then turn itself off.
+4. Docked: power mode, then turn off Combat Drone and itself.
 5. Hull from real blocks (also used for hangars later).
 
-### F.5 Drone, escort role
+### F.5 Combat Drone, Escort role
 1. Patrol slots around the mother; follow with velocity feedforward; route around her box.
 2. Engaging with AI blocks (MissileGuidance `SetupAi` / `Locked` pattern; target from the Flight AI waypoint like TargetControl `ScanFlightAi`) or turrets only (turret target → own flight); leash to the mother; reject self/mother locks.
 3. Target lost → return to patrol point. Refuel at 10 % battery/H2 → Dock Pilot. State saved and resumed after recall/refuel/dock.
-4. Asteroid look-ahead as in B.11; keep out of AMSM's job volume.
+4. Asteroid look-ahead as in B.11 (rock boxes from TargetControl avoided whole); keep out of AMSM's job volume.
 
-### F.6 Designators (TargetControl, mother)
+### F.6 TargetControl hub and designators (mother)
+0. Hub: drone registry and patrol slots, recall/launch through Dock Control, status from drones, enemy-report relay, target sharing with Combat Drone and missiles, rock list as asteroid bounding boxes.
 1. Camera on a script-driven rotor (azimuth) + hinge (elevation); aims at the grid AI's or a turret's target, confirms with a raycast (same entity id), then keeps the lock on the predicted position beyond grid-AI range.
 2. Re-acquire like MissileGuidance `LidarAim` (estimate, then random points in the last bounding box, `GoodHit` filter); after N misses fall back to the AI/turret pickup.
 3. Charge capped (AMSM `MotherLidar.TickCharge` pattern): `EnableRaycast` off at the cap.
@@ -180,20 +173,16 @@ Plus Flight Systems for the pilot and AMSM when mining. Merging Escort Carrier i
 1. `RepeatIgcSender` + `IgcDedup` (already shared): move `Yes`/`No` to `Shared/Common.cs`. Risk none.
 2. Copy stamp (`CopiedStore`): `I|` check to `Shared/CopyStamp.cs`; old-save `C|` fallback stays in AMS. Risk low.
 3. Fleet binding (AMSW `Comms.cs` / AMSM `DockBeacon.cs` bind parts): binding class with message kinds passed in. Risk medium (AMS wire format and `K|`/`M|` lines must stay identical).
-4. Dock beacon sender and dock client: become **Dock Control** and **Dock Pilot** rather than Shared files. Risk high when AMS moves over (step E.7).
+4. Dock beacon sender and dock client: become **Dock Control** and **Dock Pilot** rather than Shared files. No risk to current AMS (it keeps its own docking); AMS v2 uses them.
 5. Point flight (`WorkerFlight`), transit avoidance: Shared once decoupled from AMSW blocks. Risk low-medium.
 6. Hull profile: reference point as a parameter; drill-cut fields stay in AMSW. Risk medium.
 7. Grid geometry (`ComputeGridBounds`, `ComputeConstructBox`, `ComputeClearApproachDist`, cardinal axes): `Shared/GridGeom.cs`. Risk low.
 8. Capped lidar charge (AMSM `MotherLidar`, MotherShip `Paint.cs`, TargetControl `Scan`/`Designate`): small helper. Risk low.
-9. Size watch: any shared layer that adds characters to AMSW/AMSM before docking moves out is a blocker.
+9. Size watch: current AMSW/AMSM are near the limit, so a Shared change goes into them only if it adds no characters; otherwise only the new scripts use the shared version.
 
-## G. Open questions
+## G. Answered (31 Dec, 18:08)
 
-1. Rename the Escort Drones project to Drone now (D.2)?
-   > Reply:
-2. Carrier option (D.3): separate Escort Carrier, or merge into TargetControl with full minify?
-   > Reply:
-3. Build order (E): run AMS migration (E.7) before the escort role?
-   > Reply:
-4. Where the shared known-rock list lives: Dock Control or the carrier/TargetControl?
-   > Reply:
+1. Project renamed to **Combat Drone** (Escort is its first role).
+2. Carrier logic merges into **TargetControl** (combined-arms targeting hub, full minify then); no separate Escort Carrier.
+3. Current AMS stays; **AMS v2** later as new projects, maintained side by side.
+4. Rock list: asteroid **bounding box only**, avoided entirely; lives in TargetControl.
