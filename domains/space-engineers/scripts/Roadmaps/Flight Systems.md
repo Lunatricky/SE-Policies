@@ -1,7 +1,10 @@
-# Flight Systems (6 Dec 2026)
+﻿# Flight Systems (6 Dec 2026)
 
 Reply by section and number. Cross-script items (VS 2022, unpushed commits, seat restore, gyro, scratch folders, policy edits) are in `Shared.md`.
 
+## Menu surface default (23 Dec 2026)
+
+1. **Default menu surface on multi-surface blocks.** When `Menu=-1` (auto) on a block with more than one surface, use the same surface as that block's `LCD1`. If `LCD1` is not set, fall back to the first surface. Today auto always uses surface 0. An explicit `Menu` index stays as set.
 ## A. To do
 
 1. **Open `Flight Systems.sln` in VS 2022, deploy, and recompile the Flight Systems PB.** MDK2 now writes `IngameScripts\local\Flight Systems\script.cs` with `minify=full`. VS 2019 will no longer deploy this project.
@@ -84,3 +87,4 @@ Covered in C. Seat and gyro tests are in B and in `Shared.md`.
 - Orbit arrival in gravity now goes to Land when a GPS is reached (`ReachedGps`).
 - Land approach was left at 0.60 after your 26 Nov request (the old spec said 0.35).
 - Earlier sweep items already gone before the last list, still gone: GPS create/delete undone, Custom Data wipe on a bad parse, swapped Dock rows, H2 tanks counted twice, seat-hold nudges, Close (C) doing nothing, null ref with no one in a seat.
+
