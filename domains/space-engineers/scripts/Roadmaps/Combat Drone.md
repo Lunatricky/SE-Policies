@@ -118,7 +118,7 @@ Plus Flight Systems for the pilot and AMSM when mining.
 
 1. **Test harness item 1**: camera raycasts vs asteroids at 0.5 / 1 / 2 / 3 km, single player and server.
 2. **Low-risk Shared prep**: `Shared/Common.cs` (Yes/No), copy stamp, grid geometry, capped lidar charge. No AMS behavior change; check AMS sizes after.
-3. **Dock Control + Dock Pilot** (copy-adapted): beacons, connector assign/share/reassign, corridor locks, launch chain (Dock Control enables Dock Pilot through the connector; Dock Pilot toggles Combat Drone and itself).
+3. **Dock Control + Dock Pilot** (copy-adapted): beacons, connector assign/share/reassign, corridor locks, launch chain (Dock Control enables Dock Pilot through the connector; Dock Pilot toggles Combat Drone and itself). **Status:** first slice built 2026-12-31 (Grid Systems cda4d9c; logic in docs/Grid Systems/Dock Control.md and Dock Pilot.md).
 4. **Combat Drone, Escort role**: binding/IGC, patrol slots, refuel at 10 % via Dock Pilot, engaging with AI blocks or turrets only, fleet broadcast, asteroid look-ahead.
 5. **TargetControl hub**: switch to full minify; carrier logic (drone registry, slots, recall/launch through Dock Control, status, enemy-report relay); rock list (asteroid bounding boxes).
 6. **Designators in TargetControl**: rotor/hinge lidar lock, capped charge, scan budget; tracks shared with Combat Drone and missiles.
