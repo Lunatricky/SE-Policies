@@ -1,6 +1,6 @@
-# Combat Drone (31 Dec 2026, updated 18:10)
+# Combat Drone (31 Dec 2026, updated 19:00)
 
-Plan for the Combat Drone script (first role: Escort) and the scripts around it, in Grid Systems (branch `refactor/consolidate-system-scripts`). Only the Combat Drone scaffold exists; nothing below is built until you approve it. Layout can change later once the scripts are solid; section C gives the numbers to choose with now. Reply by section and number.
+Plan for the Combat Drone script (first role: Escort) and the scripts around it, in Grid Systems (branch `refactor/consolidate-system-scripts`). Build steps 1–3 are built (status in section E); step 4 (Escort role v1, section H) is approved and being built. Layout can change later once the scripts are solid; section C gives the numbers to choose with now. Reply by section and number.
 
 ## A. What exists now
 
@@ -118,8 +118,8 @@ Plus Flight Systems for the pilot and AMSM when mining.
 
 1. **Test harness item 1**: camera raycasts vs asteroids at 0.5 / 1 / 2 / 3 km, single player and server.
 2. **Low-risk Shared prep**: `Shared/Common.cs` (Yes/No), copy stamp, grid geometry, capped lidar charge. No AMS behavior change; check AMS sizes after.
-3. **Dock Control + Dock Pilot** (copy-adapted): beacons, connector assign/share/reassign, corridor locks, launch chain (Dock Control enables Dock Pilot through the connector; Dock Pilot toggles Combat Drone and itself). **Status:** first slice built 2026-12-31 (Grid Systems cda4d9c; logic in docs/Grid Systems/Dock Control.md and Dock Pilot.md).
-4. **Combat Drone, Escort role**: binding/IGC, patrol slots, refuel at 10 % via Dock Pilot, engaging with AI blocks or turrets only, fleet broadcast, asteroid look-ahead.
+3. **Dock Control + Dock Pilot** (copy-adapted): beacons, connector assign/share/reassign, corridor locks, launch chain (Dock Control enables Dock Pilot through the connector; Dock Pilot toggles Combat Drone and itself). **Status:** built 2026-12-31: first slice Grid Systems cda4d9c; rest (turning-carrier undock frame, transit avoidance and mother dodge, real-block hull in `Shared/GridGeom.Hull`, asteroid hold near the dock) e40a0b0. Hangars stay for later. Logic in docs/Grid Systems/Dock Control.md and Dock Pilot.md.
+4. **Combat Drone, Escort role** (v1 decisions in H): binding/IGC, patrol slots, refuel at 10 % via Dock Pilot, engaging with AI blocks or turrets only, fleet broadcast, asteroid look-ahead.
 5. **TargetControl hub**: switch to full minify; carrier logic (drone registry, slots, recall/launch through Dock Control, status, enemy-report relay); rock list (asteroid bounding boxes).
 6. **Designators in TargetControl**: rotor/hinge lidar lock, capped charge, scan budget; tracks shared with Combat Drone and missiles.
 7. **New AMS v2 projects later** (AMSW/AMSM v2 on Dock Pilot/Dock Control); current AMS stays and is maintained side by side.
@@ -186,3 +186,22 @@ Plus Flight Systems for the pilot and AMSM when mining.
 2. Carrier logic merges into **TargetControl** (combined-arms targeting hub, full minify then); no separate Escort Carrier.
 3. Current AMS stays; **AMS v2** later as new projects, maintained side by side.
 4. Rock list: asteroid **bounding box only**, avoided entirely; lives in TargetControl.
+
+## H. Escort v1 decisions (31 Dec, 18:57, all decided)
+
+### H.1 Patrol
+1. Hover **1 km** from the mother, spread evenly on all sides: **Fibonacci sphere** slots, **world-fixed** (not tied to her facing, so her turning costs the drones no fuel).
+2. Slot index = position of the drone's EntityId in the sorted list of known escorts of the same mother; slot count = escort count.
+3. **Tilt toward the direction of travel**: the sphere's pole follows her travel direction, re-tilted only after a **~30° sustained heading change** (hysteresis), so small course changes do not move every slot.
+4. **Minimum fuel**: match her velocity and coast; correct only outside a small dead band.
+
+### H.2 Engage
+1. Engage on the drone's **own AI-block / turret lock** or **TargetControl's shared target** (the existing broadcast, when usable; TargetControl itself is not changed now).
+2. **3 km leash** from the mother; **nearest target** for now (better choice later).
+3. Grid AI (Offensive + Flight blocks) flies in combat; turrets-only drones stay on patrol and let the turrets fire without manoeuvring.
+
+### H.3 Return, commands, loss
+1. Return to dock through Dock Pilot at **10 % ammo** (weapon inventories vs capacity) or **10 % fuel** (battery / H2).
+2. Commands: **launch**, **recall**, **patrol**.
+3. Mother jumped or lost → fly to her **last known position**. **Space only** for v1.
+4. Asteroid look-ahead as in B.11 with capped camera charge; no stuck logic.

@@ -1,6 +1,6 @@
 # Grid Systems — Dock Control logic reference
 
-- New MDK2 project (2026-12-31), Grid Systems `cda4d9c`, branch `refactor/consolidate-system-scripts`. Deploy folder `Dock Control`, full minify, **20,058 chars** deployed.
+- New MDK2 project (2026-12-31), Grid Systems `cda4d9c`, branch `refactor/consolidate-system-scripts`. Deploy folder `Dock Control`, full minify, **20,142 chars** deployed (unchanged code; GridGeom grew).
 - Mother side of docking for any role (Combat Drone first; AMS v2 later). Copy-adapted from AMSM `DockBeacon.cs` / `MiningCoord.cs`; current AMSM keeps its own docking. Partner: `Dock Pilot.md`. Plan: `domains/space-engineers/scripts/Roadmaps/Combat Drone.md` (F.3).
 - Shared: `Common`, `Mini`, `DockAxes`, `ScriptIni`, `RepeatIgcSender`, `CopyStamp`, `FleetMsg`, `GridGeom`, `DockProtocol` (see `Shared.md`).
 
@@ -32,3 +32,4 @@ Put it on a PB on the carrier. Nothing else is needed: every connector on the ca
 
 ## Not built yet
 Hangars; recall of flying ships by Dock Control (TargetControl will do this); fleet broadcast; known-rock list; rotating spots with her turn beyond the box frame.
+
