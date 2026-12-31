@@ -1,6 +1,6 @@
-# Combat Drone (31 Dec 2026, updated 19:00)
+# Combat Drone (31 Dec 2026, updated 19:30)
 
-Plan for the Combat Drone script (first role: Escort) and the scripts around it, in Grid Systems (branch `refactor/consolidate-system-scripts`). Build steps 1–3 are built (status in section E); step 4 (Escort role v1, section H) is approved and being built. Layout can change later once the scripts are solid; section C gives the numbers to choose with now. Reply by section and number.
+Plan for the Combat Drone script (first role: Escort) and the scripts around it, in Grid Systems (branch `refactor/consolidate-system-scripts`). Build steps 1–4 are built (status in section E; Escort role v1 decisions in section H). Test guide: `Roadmaps/Combat Drone - Test Guide.md`. Layout can change later once the scripts are solid; section C gives the numbers to choose with now. Reply by section and number.
 
 ## A. What exists now
 
@@ -119,7 +119,7 @@ Plus Flight Systems for the pilot and AMSM when mining.
 1. **Test harness item 1**: camera raycasts vs asteroids at 0.5 / 1 / 2 / 3 km, single player and server.
 2. **Low-risk Shared prep**: `Shared/Common.cs` (Yes/No), copy stamp, grid geometry, capped lidar charge. No AMS behavior change; check AMS sizes after.
 3. **Dock Control + Dock Pilot** (copy-adapted): beacons, connector assign/share/reassign, corridor locks, launch chain (Dock Control enables Dock Pilot through the connector; Dock Pilot toggles Combat Drone and itself). **Status:** built 2026-12-31: first slice Grid Systems cda4d9c; rest (turning-carrier undock frame, transit avoidance and mother dodge, real-block hull in `Shared/GridGeom.Hull`, asteroid hold near the dock) e40a0b0. Hangars stay for later. Logic in docs/Grid Systems/Dock Control.md and Dock Pilot.md.
-4. **Combat Drone, Escort role** (v1 decisions in H): binding/IGC, patrol slots, refuel at 10 % via Dock Pilot, engaging with AI blocks or turrets only, fleet broadcast, asteroid look-ahead.
+4. **Combat Drone, Escort role** (v1 decisions in H): binding/IGC, patrol slots, refuel at 10 % via Dock Pilot, engaging with AI blocks or turrets only, fleet broadcast, asteroid look-ahead. **Status:** v1 built 2026-12-31 (Grid Systems 7601297; logic in docs/Grid Systems/Combat Drone.md, carrier side in Dock Control.md).
 5. **TargetControl hub**: switch to full minify; carrier logic (drone registry, slots, recall/launch through Dock Control, status, enemy-report relay); rock list (asteroid bounding boxes).
 6. **Designators in TargetControl**: rotor/hinge lidar lock, capped charge, scan budget; tracks shared with Combat Drone and missiles.
 7. **New AMS v2 projects later** (AMSW/AMSM v2 on Dock Pilot/Dock Control); current AMS stays and is maintained side by side.
@@ -205,3 +205,11 @@ Plus Flight Systems for the pilot and AMSM when mining.
 2. Commands: **launch**, **recall**, **patrol**.
 3. Mother jumped or lost → fly to her **last known position**. **Space only** for v1.
 4. Asteroid look-ahead as in B.11 with capped camera charge; no stuck logic.
+
+### H.4 How v1 was built (31 Dec, 19:30)
+1. **Commands from the carrier go through Dock Control** (smallest clean option): it already has a PB on the carrier, the dock channel tag and the launch command, so it got `call`, `recall [name]` and `patrol [name]`, plus an escort registry. They move to the TargetControl hub when that is built.
+2. **Messages** (`Shared/EscortProtocol.cs`, versioned, back-to-back repeats): ECAL carrier call (broadcast), ESTA escort status (broadcast, carries the carrier's PB id), MSTA carrier → escort once a second (her centre, velocity, radius, patrol pole, slot, slot count, mode), EENY enemy report (open).
+3. **The carrier computes the pole and the slots** (sorted escort grid EntityIds) so every escort uses the same frame at the same time.
+4. **Binding**: Dock Pilot's hand-back is now `launched <Dock Control PB id>`; an unbound drone also binds to the first carrier call.
+5. **Shared targets**: TargetControl is not changed; the drone reads MotherShip's existing broadcasts on the MSL tag (`SALVO|TGT`, `GPS`, homing tuple) and other escorts' EENY.
+6. **Not in v1**: rock list from TargetControl, AMSM job volume, better target choice, planets.

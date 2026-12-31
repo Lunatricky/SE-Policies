@@ -1,6 +1,6 @@
 # Grid Systems — Dock Pilot logic reference
 
-- New MDK2 project (2026-12-31), Grid Systems `cda4d9c`, step 3 finished in `e40a0b0`, branch `refactor/consolidate-system-scripts`. Deploy folder `Dock Pilot`, full minify, **43,047 chars** deployed.
+- New MDK2 project (2026-12-31), Grid Systems `cda4d9c`, step 3 finished in `e40a0b0`, branch `refactor/consolidate-system-scripts`. Deploy folder `Dock Pilot`, full minify, **43,077 chars** deployed (Grid Systems `7601297`: hand-back passes the carrier id).
 - Drone side of docking and launch, copy-adapted from AMSW `DockingOps.cs`, `MiningOps.cs` (undock), `FlightControl.cs` (point flight, docked power mode); current AMSW keeps its own. Partner: `Dock Control.md`. Drone script hand-off: `Combat Drone.md`.
 - Shared: `Common`, `Mini`, `DockAxes`, `ScriptIni`, `RepeatIgcSender`, `CopyStamp`, `FleetMsg`, `GridGeom`, `DockProtocol`, `FlightMath` (see `Shared.md`).
 
@@ -38,7 +38,7 @@ Idle → Requesting → Waiting (spot n) / Approaching → Final descent → Doc
 12. **Path watch**: the sensor is shaped into a box along the travel direction (reach ≤ 50 m, sideways radius + SensorMargin; only changed when off by 0.25 m); voxels, players and grids within the corridor ahead count. Ignored: own grid, her grid, and grids whose box centre is inside her box + our radius **and** that move within 2 m/s of her (her subgrids and ships docked on her).
 13. **Docked**: capture the connector frame, power mode (overrides cleared, batteries Recharge, hydrogen tanks Stockpile), DREL D; after the repeats the drone script PB is turned off, then this PB.
 14. **Launching** (full AMSW undock frame port): leave power mode (batteries Auto, tanks off Stockpile, thrusters and gyros on, overrides cleared); while still connected her box is sampled (construct box of the other grid) and the docked frame stored in her local axes (`StoreUndockLocal`); 10-tick warm-up, disconnect. The undock frame (anchor, axis, forward/up) is rotated every tick by her angular velocity (`RotateByAngVel`) and corrected by her beacon only when the beacon is for the same dock (`UpdateUndockFrame`); the target is anchor + axis × max(UndockDist, her box extent along the axis + radius + HoverClearance), flown with her velocity at our position (`UndockMotherVelAt`, includes her turn), so a turning or accelerating carrier is tracked. Speed InsideObbMaxSpeed inside her stored box, 6.5 m/s past 6 m. Blocked path holds; a voxel ahead after 4 m hands back early. Within 2 m of the target (or 60 s) → hand back with `launched`.
-15. **Hand-back**: overrides cleared, dampeners on, DREL (L launched / A aborted), drone script PB turned on and run with the argument (retried each tick up to 1 s), then this PB turns itself off after the repeats.
+15. **Hand-back**: overrides cleared, dampeners on, DREL (L launched / A aborted), drone script PB turned on and run with the argument (`launched <Dock Control PB id>` after a launch, so Combat Drone binds to this carrier; retried each tick up to 1 s), then this PB turns itself off after the repeats.
 16. **Heartbeat**: DSTA to Dock Control and DPHB to the drone script PB (tag `DockPilot`) every second while active.
 17. **Storage**: `I|` copy stamp + `P|state|carrier|connector|frame|axis|up axis`. A reload mid-flight asks again; a reload mid-launch restarts as Idle.
 

@@ -1,8 +1,8 @@
 # Grid Systems — Dock Control logic reference
 
-- New MDK2 project (2026-12-31), Grid Systems `cda4d9c`, branch `refactor/consolidate-system-scripts`. Deploy folder `Dock Control`, full minify, **20,142 chars** deployed (unchanged code; GridGeom grew).
+- New MDK2 project (2026-12-31), Grid Systems `cda4d9c`, branch `refactor/consolidate-system-scripts`. Deploy folder `Dock Control`, full minify, **22,236 chars** deployed (Grid Systems `7601297`: escort link).
 - Mother side of docking for any role (Combat Drone first; AMS v2 later). Copy-adapted from AMSM `DockBeacon.cs` / `MiningCoord.cs`; current AMSM keeps its own docking. Partner: `Dock Pilot.md`. Plan: `domains/space-engineers/scripts/Roadmaps/Combat Drone.md` (F.3).
-- Shared: `Common`, `Mini`, `DockAxes`, `ScriptIni`, `RepeatIgcSender`, `CopyStamp`, `FleetMsg`, `GridGeom`, `DockProtocol` (see `Shared.md`).
+- Shared: `Common`, `Mini`, `DockAxes`, `ScriptIni`, `RepeatIgcSender`, `CopyStamp`, `FleetMsg`, `GridGeom`, `DockProtocol`, `EscortProtocol` (see `Shared.md`).
 
 ## Setup
 Put it on a PB on the carrier. Nothing else is needed: every connector on the carrier's construct takes ships, except ejectors (ThrowOut) and names containing `[NoDock]`. A ship controller is used for velocity and turn rate; without one the velocity is estimated from position and the turn rate is 0.
@@ -11,6 +11,9 @@ Put it on a PB on the carrier. Nothing else is needed: every connector on the ca
 1. `launch` — launch every docked ship that has a Dock Pilot. `launch <name>` — only ships whose grid name contains it.
 2. `scan` — rescan blocks (also every 10 s while active).
 3. `forget` — drop every ship that is not docked from the registry.
+4. `call` — carrier call (ECAL broadcast): unbound Combat Drones in range bind to this carrier.
+5. `recall` / `recall <name>` — escorts (all, or grid name contains it) go back and dock through their Dock Pilot.
+6. `patrol` / `patrol <name>` — escorts drop the recall and return to their patrol slots. `launch` also clears the recall of the ships it launches.
 
 ## Custom Data (`[Dock Control: <PB id> ]`, read on compile)
 - **Comms**: `ChannelTag` (DOCK; Dock Pilots use the same), `TxTicks` (12), `BeaconTicks` (10).
@@ -28,8 +31,9 @@ Put it on a PB on the carrier. Nothing else is needed: every connector on the ca
 7. **Never dropping a ship**: a ship keeps its request while it reports; only ShipTimeoutSec of silence drops a flying ship's request and frees its lane. Docked ships stay in the registry; the connector state is checked every 30 ticks (docks by hand are picked up, undocks by hand return the ship to Idle).
 8. **Launch**: the ship must be connected and its lane free (otherwise it waits, "launch queued"). Dock Control finds the Dock Pilot PB on the docked ship (same construct as the other connector, Custom Data starting `[Dock Pilot:`), turns it on, then calls `TryRun("launch")` every tick until it succeeds (3 s limit, then "Dock Pilot did not start"). The launch holds the corridor lock and gets beacons until Dock Pilot reports DREL L, or LaunchLockSec. Docked ships unknown to the registry are added when launched.
 9. **Connector sharing for refuel**: once a second, if a ship has waited 5 s, no connector is free and no launch is running, the fullest docked ship at or above ReadyPct (lowest of battery charge and hydrogen fill; 1 when it has neither) is launched. Its drone script carries on with its mission.
-10. **Echo** (cached, 1 s): connectors (free), each bound ship's state, cleared / spot / launch queued, last note.
+11. **Escorts** (`Features/Escorts.cs`, plan section H): Combat Drones broadcast ESTA every StatusSec with this PB's id (fleet awareness; others are ignored); an escort silent for ShipTimeoutSec is dropped (docked escorts are off, so they drop too). Once a second each escort gets an MSTA unicast (repeated back to back): her box centre, velocity, box radius, the patrol pole, its slot (index of its grid EntityId in the sorted list of escorts) and slot count, and the mode (P patrol / R recall). The pole is world-fixed: her travel direction when first needed (her Up when still), re-tilted to her travel direction only after it stayed more than 30° off for 5 s at 5 m/s or more. While escorts are registered the PB runs at Update10 (Update1 while messages repeat).
+12. **Echo** (cached, 1 s): connectors (free), each bound ship's state, cleared / spot / launch queued, each escort (intent, recall, fuel %, ammo %), last note.
 
 ## Not built yet
-Hangars; recall of flying ships by Dock Control (TargetControl will do this); fleet broadcast; known-rock list; rotating spots with her turn beyond the box frame.
+Hangars; the escort registry and commands move to the TargetControl hub later; fleet broadcast; known-rock list; rotating spots with her turn beyond the box frame.
 
