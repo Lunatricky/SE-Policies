@@ -1,10 +1,17 @@
-# Projects (level 3)
+# Projects
 
-Specs and project-specific conventions for general (non-SE) apps. Each project inherits [`../policies/`](../policies/README.md) plus the matching `../domains/` folders. Small projects use a single `<project>.md` sheet; larger ones can expand into a `<project>/README.md` folder.
+Each folder is a short sheet plus the project docs that still live in this library. Moving those docs into the project's own repo is a later step.
 
-## Active projects
-
-| Project | Repo | Domains | Spec |
-|---|---|---|---|
-| **NetVigil** | `Lunatricky/netvigil` | `desktop-cli`, `backend`, `frontend` | [`netvigil.md`](netvigil.md) |
-| **grok-bridge** | `Lunatricky/grok-bridge` | `desktop-cli` | [`grok-bridge.md`](grok-bridge.md) |
+| Project | Repo | Sheet |
+|---|---|---|
+| NetVigil | `Lunatricky/netvigil` | [`netvigil/`](netvigil/README.md) |
+| grok-bridge | `Lunatricky/grok-bridge` | [`grok-bridge/`](grok-bridge/README.md) |
+| Lattice | `Lunatricky/lattice-starter` | [`lattice/`](lattice/README.md) |
+| ClassicGames | `Lunatricky/ClassicGames` | [`classic-games/`](classic-games/README.md) |
+| Flight Systems | `Lunatricky/FlightSystems` | [`flight-systems/`](flight-systems/README.md) |
+| Grid Systems | `Lunatricky/SE-script-GridSystems` | [`grid-systems/`](grid-systems/README.md) |
+| Escort Drones | `Lunatricky/SE-script-GridSystems` | [`escort-drones/`](escort-drones/README.md) |
+| Missiles | `Lunatricky/Missiles` | [`missiles/`](missiles/README.md) |
+| Railgun-GAU | `Lunatricky/Railgun-GAU` | [`railgun-gau/`](railgun-gau/README.md) |
+| SE Blueprint Organizer | `Lunatricky/SEBlueprintOrganizer` | [`se-app-blueprint-organizer/`](se-app-blueprint-organizer/README.md) |
+| SE Sensor View | `Lunatricky/SESensorView` | [`se-plugin-sensor-view/`](se-plugin-sensor-view/README.md) |
