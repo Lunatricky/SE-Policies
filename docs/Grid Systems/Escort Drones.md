@@ -1,7 +1,7 @@
 # Grid Systems — Escort Drones logic reference
 
-- New MDK2 project (2026-12-31), branch `refactor/consolidate-system-scripts`. Deploy folder `Escort Drones`.
-- Plan: `domains/space-engineers/scripts/Roadmaps/Escort Drones.md`.
+- New MDK2 project (2026-12-31), branch `refactor/consolidate-system-scripts`. Deploy folder `Escort Drones`, full minify.
+- Plan, decisions and the layout measurements: `domains/space-engineers/scripts/Roadmaps/Escort Drones.md` (sections B and C). Planned layout (not built): Dock Pilot (drone) + Dock Control (mother) for docking, a multi-role Drone script (this project, escort role first), designators in TargetControl, escort carrier separate or merged into TargetControl (undecided).
 - Shared: links `Shared/RepeatIgcSender.cs` (not used yet). Defines `const bool Yes/No` like AMS, because that file uses them.
 
 ## Current behavior (scaffold only)
