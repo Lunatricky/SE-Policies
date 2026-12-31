@@ -1,11 +1,11 @@
 # DRAFT: Lattice Mobile Device Support (USB phones, cameras, MTP/PTP)
 
-> **Status: DRAFT PROPOSAL — not implemented. Reviewed by Daniel on 2026-12-25; all 7 open questions are decided (see [§6](#6-decisions-2026-12-25)).**
+> **Status: DRAFT PROPOSAL — not implemented. Reviewed by the user on 2026-12-25; all 7 open questions are decided (see [§6](#6-decisions-2026-12-25)).**
 > This document describes a proposed design for browsing and transferring files on USB mobile devices in Lattice on Windows and Linux, with Explorer-like support (browse, copy/move in and out, delete). For current behavior, see [`logic.md`](logic.md).
 
 - Target repo: `Lunatricky/lattice-starter` (`C:\Users\[UserName]\source\repos\lattice-starter`)
 - Code baseline: `cedd164` (`master`, includes schema 14 stored transfer size)
-- Scope chosen by Daniel (2026-12-24): **Full Explorer-like support** (browse, copy/move in & out, delete), started with a design draft in `MD files`
+- Scope chosen by the user (2026-12-24): **Full Explorer-like support** (browse, copy/move in & out, delete), started with a design draft in `MD files`
 - UI rules: [`../../categories/coding/domains/frontend/ui-design.md`](../../categories/coding/domains/frontend/ui-design.md)
 - Safety rules: [`../../universal/safety-and-privacy.md`](../../universal/safety-and-privacy.md)
 
@@ -26,7 +26,7 @@ Today (`cedd164`), Lattice only lists places and mounted drive letters:
 
 ### Sidebar: Devices
 - A new **Devices** group in the Folders tab of the sidebar, shown only while at least one portable device is connected (no empty group). Because `SideSectionId` and the `sidebar_section_order` pref currently model exactly two sections (`places`, `drives`) with one split ratio, the proposal is to render Devices as a small collapsible group **inside** the Drives block rather than adding a third resizable section (decided 2026-12-25: Devices group inside Drives).
-- One row per device, with a phone/camera icon and the friendly name (for example `Galaxy A56`). Expanding a device shows its storages (`Internal storage`, `SD card`) with free/total space when the device reports it.
+- One row per device, with a phone/camera icon and the friendly name (for example `Example Phone`). Expanding a device shows its storages (`Internal storage`, `SD card`) with free/total space when the device reports it.
 - Device and storage names come from the device, so they are rendered through `SafeName` like every other OS string.
 
 ### Connect, disconnect, locked phone
@@ -35,7 +35,7 @@ Today (`cedd164`), Lattice only lists places and mounted drive letters:
 - **iPhone / PTP cameras:** shown with a **Photos (read-only)** badge when the backend reports the storage as read-only; write actions are disabled with a short reason.
 
 ### Browsing
-- Breadcrumbs and the address bar show friendly names (`Galaxy A56 › Internal storage › DCIM › Camera`), never the internal device id. The address bar can still show the raw virtual path on demand (like Explorer shows `This PC\Galaxy A56\…`).
+- Breadcrumbs and the address bar show friendly names (`Example Phone › Internal storage › DCIM › Camera`), never the internal device id. The address bar can still show the raw virtual path on demand (like Explorer shows `This PC\Example Phone\…`).
 - Folder listings stream in chunks like native folders (`fs_list_stream` → `dir://chunk`), with a **Loading…** state, because MTP enumeration is slow.
 - There is no OS change notification for MTP folders, so a device pane refreshes after Lattice's own jobs and on focus/F5, not through `fs_watch_dir`.
 
@@ -190,7 +190,7 @@ pub trait PortableBackend: Send + Sync {
 
 ### Delete safety
 - Lattice deletes on native volumes go to the recovery folder (`.lattice-recovery` or the data-dir `recovery`) and can be restored (S-6). **MTP has no recycle bin, and a device has no Lattice recovery store**, so a delete on a phone is permanent.
-- Deleting on a device therefore always asks for explicit confirmation: **"Delete 12 items from Galaxy A56 permanently? This cannot be undone."** with **Delete permanently**, **Copy to PC first…**, and **Cancel** (decided 2026-12-25). **Copy to PC first…** copies the selected items to a PC folder the user picks, and deletes them from the device only after every copy is verified; if any copy fails or is cancelled, nothing is deleted from the device. This is visually distinct from the normal recovery-backed delete and is not skipped by `confirm_delete` being off.
+- Deleting on a device therefore always asks for explicit confirmation: **"Delete 12 items from Example Phone permanently? This cannot be undone."** with **Delete permanently**, **Copy to PC first…**, and **Cancel** (decided 2026-12-25). **Copy to PC first…** copies the selected items to a PC folder the user picks, and deletes them from the device only after every copy is verified; if any copy fails or is cancelled, nothing is deleted from the device. This is visually distinct from the normal recovery-backed delete and is not skipped by `confirm_delete` being off.
 - Shift+Delete semantics are not needed on devices; plain Delete already means permanent.
 - Device deletes are journaled per item so the interrupted list and activity log show what was removed, but rollback cannot restore them; the rollback text says so.
 
@@ -243,7 +243,7 @@ Each phase: `cargo fmt`, `cargo clippy`, `cargo test --workspace --locked`, a Li
 
 ## 6. Decisions (2026-12-25)
 
-Daniel reviewed the open questions on 2026-12-25. These record his decisions; they are still proposals until mobile device support is built.
+The user reviewed the open questions on 2026-12-25. These record the user's decisions; they are still proposals until mobile device support is built.
 
 1. **Deleting on a phone:** always show the permanent-delete confirmation, and offer **Copy to PC first…** as a backup option (Phase 2 delete UX, §4 Delete safety).
 2. **Indexing:** keep phones browse/transfer-only; no indexing.

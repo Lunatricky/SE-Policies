@@ -1,6 +1,6 @@
 # MD files: rules for every bot
 
-This repo is the rule library Daniel's bots read before working. It covers coding, tutoring, hardware troubleshooting, gaming, and personal organization.
+This repo is the rule library the user's bots read before working. It covers coding, tutoring, hardware troubleshooting, gaming, and personal organization.
 
 ## Precedence
 

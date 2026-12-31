@@ -1,6 +1,6 @@
 # Friend setup: Grok Bot + Grok Build workflow
 
-This sets your Grok Bot up to work like Daniel's: shared rules in this repo (`universal/` → `categories/` → `projects/`), two specialist bots (Space Engineers and Apps), and heavy coding handed to Grok Build CLI through `grok-bridge`.
+This sets your Grok Bot up to work like the repo owner's: shared rules in this repo (`universal/` → `categories/` → `projects/`), two specialist bots (Space Engineers and Apps), and heavy coding handed to Grok Build CLI through `grok-bridge`.
 
 ## 1. Clone (fork recommended)
 Fork `https://github.com/Lunatricky/SE-Policies` so your own `projects/` notes stay separate, then clone it into your repos folder:
@@ -14,7 +14,7 @@ git clone https://github.com/<you>/SE-Policies ~/repos/MD-files
 git clone https://github.com/<you>/SE-Policies "$HOME\source\repos\MD files"
 ```
 
-To pull Daniel's later rule updates into your fork: `git remote add upstream https://github.com/Lunatricky/SE-Policies` then `git pull upstream main`.
+To pull later rule updates into your fork: `git remote add upstream https://github.com/Lunatricky/SE-Policies` then `git pull upstream main`.
 
 ## 2. Connect your PC and install Grok Build
 - In the Grok Bot app, connect your computer so your bot can read and run things in your repos folder.

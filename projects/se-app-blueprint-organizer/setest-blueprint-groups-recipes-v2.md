@@ -229,37 +229,37 @@ When a tagged blueprint is selected the user chooses one of three separate actio
 
 ## 8. Verify split decision (2026-12-07)
 
-Decided by Daniel on a call. Supersedes the "Runtime Test" / "Verify" wording above where they conflict.
+Decided by the user on a call. Supersedes the "Runtime Test" / "Verify" wording above where they conflict.
 
 - **Static test and runtime test are two separate test types.**
 - **Static test**: read-only inspection of the blueprint files on disk (names, tags, structure) after a push. This is the file check the updated docs currently call Verify.
 - **Runtime test** (name undecided): manual only. A person launches the game, loads the blueprint, runs the script, then the game files or a newly saved blueprint are checked. Not automated and not a gate on every push; it is an on-demand sanity check before publishing a blueprint.
 - **The pre-push Static check already in the docs stays separate** from the new Static test; they are not merged.
-- **Custom Data clearing moved to Update scripts** (confirmed by Daniel on the call): owned-section clearing and the optional full wipe write to files, so they are removed from the Verify / Static test list, which stays read-only.
-- **No backup restore in Verify / Static test** (confirmed by Daniel on the call): it only reports problems; restoring a backup on failed checks stays with Update scripts.
-- **No recipe "runtime" section** (confirmed by Daniel on the call): "recipe" for Verify / Static test means the required and optional items already defined in recipe.json.
-- **Other scripts' Custom Data sections are flagged, never cleared** (confirmed by Daniel on the call): Verify / Static test reports them for manual review; each script only clears its own owned sections.
-- **Recipe setups are Minimal, Full and named setups** (confirmed by Daniel on the call): replaces "bare or advanced"; named setups like Docking add optional items on top of Minimal.
-- **INI validation checks defaults only on a fresh install** (confirmed by Daniel on the call): existing player values from a prior install take precedence and are never flagged.
-- **Update scripts saves owned Custom Data sections before pushing** (proposed by Daniel on the call): that saved copy is the Custom Data restore source if the push's checks fail; complements the blueprint backup restore.
-- **Push merges Custom Data by filling only missing owned keys** (Daniel's refinement on the call): missing keys get the INI default; existing player values are never overwritten.
-- **Stable Custom Data key order** (requested by Daniel on the call): previous key order is preserved and new keys are appended, for readability only.
+- **Custom Data clearing moved to Update scripts** (confirmed by the user on the call): owned-section clearing and the optional full wipe write to files, so they are removed from the Verify / Static test list, which stays read-only.
+- **No backup restore in Verify / Static test** (confirmed by the user on the call): it only reports problems; restoring a backup on failed checks stays with Update scripts.
+- **No recipe "runtime" section** (confirmed by the user on the call): "recipe" for Verify / Static test means the required and optional items already defined in recipe.json.
+- **Other scripts' Custom Data sections are flagged, never cleared** (confirmed by the user on the call): Verify / Static test reports them for manual review; each script only clears its own owned sections.
+- **Recipe setups are Minimal, Full and named setups** (confirmed by the user on the call): replaces "bare or advanced"; named setups like Docking add optional items on top of Minimal.
+- **INI validation checks defaults only on a fresh install** (confirmed by the user on the call): existing player values from a prior install take precedence and are never flagged.
+- **Update scripts saves owned Custom Data sections before pushing** (proposed by the user on the call): that saved copy is the Custom Data restore source if the push's checks fail; complements the blueprint backup restore.
+- **Push merges Custom Data by filling only missing owned keys** (the user's refinement on the call): missing keys get the INI default; existing player values are never overwritten.
+- **Stable Custom Data key order** (requested by the user on the call): previous key order is preserved and new keys are appended, for readability only.
 - **OPEN: the optional "clear the script's own Custom Data sections before writing" step** conflicts with the merge rule that keeps player values. Undecided: drop it, or keep it as an explicit reset-to-defaults toggle.
-- **Every write snapshots to .history first** (confirmed by Daniel on the call): Update scripts, Apply recipe and any other blueprint edit; this is the single backup policy.
-- **.history sits beside local, at Blueprints\.history** (confirmed by Daniel on the call): the game never lists it, and the indexer skips it and any leftover _setest-backup folders.
+- **Every write snapshots to .history first** (confirmed by the user on the call): Update scripts, Apply recipe and any other blueprint edit; this is the single backup policy.
+- **.history sits beside local, at Blueprints\.history** (confirmed by the user on the call): the game never lists it, and the indexer skips it and any leftover _setest-backup folders.
 - **Snapshots are stored compressed** (confirmed on the call): 7-Zip or Zip, so even the 127 MB Nau blueprint stays small.
-- **Snapshot retention is per family** (decided by Daniel on the call): keep the 1-2 most recent snapshots per family, not per blueprint.
-- **Delete guards dropped** (decided by Daniel on the call): canonical, source and last-of-family blueprints are no longer protected; per-family snapshots keep at least one copy of the grid, and preserving the build's look is the goal, not specific settings.
+- **Snapshot retention is per family** (decided by the user on the call): keep the 1-2 most recent snapshots per family, not per blueprint.
+- **Delete guards dropped** (decided by the user on the call): canonical, source and last-of-family blueprints are no longer protected; per-family snapshots keep at least one copy of the grid, and preserving the build's look is the goal, not specific settings.
 - **Near-duplicate block count is within 10 %** (confirmed on the call): replaces the "+-90 %" wording; name similarity unchanged.
-- **Exact-duplicate hash ignores names, ownership and position** (decided yes by Daniel on the call): copies that differ only in those count as exact duplicates.
-- **"Similar names" defined** (confirmed by Daniel on the call, including the underscore-number suffixes): names match after stripping V2-style versions, dates, "copy", and `_1` / `_2` / `_1_1` suffixes.
-- **Sidecar `source` stores a path** (decided by Daniel on the call): a folder path relative to `local` instead of just the name, so same-named blueprints in different folders stay unambiguous.
-- **Workshop preparation does not upload** (decided by Daniel on the call): thumbnails, version stamps and a ready folder only; Steam upload rejected as too much.
-- **Name similarity gates the near-duplicate check** (clarified by Daniel on the call): block count within 10 % is only a secondary filter among similarly named blueprints; unrelated names are never compared.
-- **Branch names approved** (Daniel on the call): `legacy-test-runner` keeps the current master; `bp-organizer` is for the SE Blueprint Organizer work.
-- **Recipe file is optional** (decided by Daniel, 2026-12-07): if a script has a recipe.json (Minimal / Full / named setups) it is used; if not, that is fine and every step that needs it is skipped (recipe checks, Apply recipe, setup selection) without an error. Pushing scripts, INI defaults and the Static file checks still run.
-- **Bulk Update scripts from the script view** (decided by Daniel, 2026-12-07): selecting a script (e.g. FlightSystems) lists every blueprint carrying its exact project code, with an Update all action. A checkbox per grid, all ticked by default, lets the user exclude any. Each grid is processed independently: its own .history snapshot, its own Custom Data merge, recipe steps skipped where it has no recipe.json, and a per-grid result summary.
-- **Project manifest is named blueprint-organizer.json** (decided by Daniel, 2026-12-07): replaces setest.json; sbp.json rejected. The blueprint sidecar stays setest-bp.json.
-- **v1 build choices approved** (Daniel, 2026-12-07): the grid hash covers structure and paint only (block type, subtype, position, orientation, colour, skin, grid size, projections included) and ignores names, owners, ids, programs and Custom Data; moving a blueprint or editing its sidecar takes no snapshot; INI defaults come from the recipe, so grids without a recipe.json skip the INI check; foreign Custom Data is flagged only on the script's own PB.
-- **Deferred until Daniel has tested v1**: choosing untagged PBs in the window, projection cleaner, blueprint comparison, thumbnails, and moving the legacy window off _setest-backup.
+- **Exact-duplicate hash ignores names, ownership and position** (decided yes by the user on the call): copies that differ only in those count as exact duplicates.
+- **"Similar names" defined** (confirmed by the user on the call, including the underscore-number suffixes): names match after stripping V2-style versions, dates, "copy", and `_1` / `_2` / `_1_1` suffixes.
+- **Sidecar `source` stores a path** (decided by the user on the call): a folder path relative to `local` instead of just the name, so same-named blueprints in different folders stay unambiguous.
+- **Workshop preparation does not upload** (decided by the user on the call): thumbnails, version stamps and a ready folder only; Steam upload rejected as too much.
+- **Name similarity gates the near-duplicate check** (clarified by the user on the call): block count within 10 % is only a secondary filter among similarly named blueprints; unrelated names are never compared.
+- **Branch names approved** (the user, on the call): `legacy-test-runner` keeps the current master; `bp-organizer` is for the SE Blueprint Organizer work.
+- **Recipe file is optional** (decided by the user, 2026-12-07): if a script has a recipe.json (Minimal / Full / named setups) it is used; if not, that is fine and every step that needs it is skipped (recipe checks, Apply recipe, setup selection) without an error. Pushing scripts, INI defaults and the Static file checks still run.
+- **Bulk Update scripts from the script view** (decided by the user, 2026-12-07): selecting a script (e.g. FlightSystems) lists every blueprint carrying its exact project code, with an Update all action. A checkbox per grid, all ticked by default, lets the user exclude any. Each grid is processed independently: its own .history snapshot, its own Custom Data merge, recipe steps skipped where it has no recipe.json, and a per-grid result summary.
+- **Project manifest is named blueprint-organizer.json** (decided by the user, 2026-12-07): replaces setest.json; sbp.json rejected. The blueprint sidecar stays setest-bp.json.
+- **v1 build choices approved** (by the user, 2026-12-07): the grid hash covers structure and paint only (block type, subtype, position, orientation, colour, skin, grid size, projections included) and ignores names, owners, ids, programs and Custom Data; moving a blueprint or editing its sidecar takes no snapshot; INI defaults come from the recipe, so grids without a recipe.json skip the INI check; foreign Custom Data is flagged only on the script's own PB.
+- **Deferred until the user has tested v1**: choosing untagged PBs in the window, projection cleaner, blueprint comparison, thumbnails, and moving the legacy window off _setest-backup.
 - The rest of the docs (TESTING.md, RECIPES.md, RECIPES.md section 8 (formerly GROK_SE_BUILD.md section 16)) still use the old Verify wording and will be updated in a later pass.

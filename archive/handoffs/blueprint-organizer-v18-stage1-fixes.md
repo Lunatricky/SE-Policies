@@ -83,4 +83,4 @@ Unit tests:
 
 ## Confirmed as-is (do NOT change)
 
-- One-off variants each get a selected keeper (Beluga 15 of 27, Warthog 31 of 56). Daniel confirmed this is what he wants.
+- One-off variants each get a selected keeper (Beluga 15 of 27, Warthog 31 of 56). The user confirmed this is the intended result.

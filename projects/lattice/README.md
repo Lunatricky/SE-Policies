@@ -1,7 +1,7 @@
 # Lattice
 
 - **Repo:** `Lunatricky/lattice-starter`
-- **Mainframe path:** `C:\Users\[UserName]\source\repos\lattice-starter`
+- **Local path:** `C:\Users\[UserName]\source\repos\lattice-starter`
 - **Read:** [`../../universal/`](../../universal/README.md), [`../../categories/coding/`](../../categories/coding/README.md), frontend, desktop-cli
 
 | File | What |

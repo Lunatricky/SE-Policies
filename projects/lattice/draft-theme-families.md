@@ -42,7 +42,7 @@ Borrowing Blueprint Organizer's conservative grouping model (`FamilySuggest.cs`)
 - **No content/pixel/EXIF guessing**: grouping uses only indexed names, keywords, hierarchies, and saved synonyms—never image content or GPS coordinates.
 - **No short or generic stems**: stems shorter than 4 characters after folding, pure numbers (`2021`), and noise names (`src`, `bin`, `temp`, `tmp`, `nodemodules`, `new folder`) are never grouped.
 - **No silent auto-merges or auto-creation**: nothing enters `themes` until the user clicks **Create family** / **Add to existing** (matching BPO's `UserFamilies` rule).
-- **No collapsing distinct multi-word topics**: `Christmas` and `Christmas Tree Farm` (or `Lisbon` and `Lisbon Work`) have different primary stems and are not auto-merged; the user can still merge them manually if desired.
+- **No collapsing distinct multi-word topics**: `Christmas` and `Christmas Tree Farm` (or `Example City` and `Example City Work`) have different primary stems and are not auto-merged; the user can still merge them manually if desired.
 
 ---
 
@@ -128,7 +128,7 @@ Suppose `index.db` contains these repeated seeds across photo drives:
 
 ---
 
-## 6. Open questions for Daniel
+## 6. Open questions for the user
 
 1. **Where should the organizer live?** Inside the expanded **Theme Drawer** (upgrading the current `SuggestedThemes` section), or as a dedicated full-height modal/tab?
 2. **Auto-saving merged names as synonyms**: when creating a family from `Christmas` + `Xmas` + `Natal`, should alternate names be saved as synonyms automatically (recommended, with a visible note), or only when the user opts in?
@@ -140,7 +140,7 @@ Suppose `index.db` contains these repeated seeds across photo drives:
 
 ## 7. Decisions from review (2026-12-23)
 
-These record Daniel's review of this draft. They are still proposals until the organizer is built.
+These record the user's review of this draft. They are still proposals until the organizer is built.
 
 ### Theme chip actions
 - Right-clicking a theme on the Themes bar opens a menu: Open, Rename, Pin or Unpin, Change dimension, Merge into…, Split folders…, Add to group, and Delete.

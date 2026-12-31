@@ -1,6 +1,6 @@
 # System Manager — overview
 
-Status: planned (no code yet). Added 2026-12-14 from Daniel's request.
+Status: planned (no code yet). Added 2026-12-14 from the user's request.
 
 ## Role
 - Overseer for the ship scripts (threat, mission, ship conditions). It sends arguments to the other scripts automatically. See [`../../../archive/research/03-igc-gps-prompt.md`](../../../archive/research/03-igc-gps-prompt.md).

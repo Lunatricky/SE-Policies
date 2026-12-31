@@ -52,7 +52,7 @@ Reference prototype (read-only JavaScript, run against the real library) in **%T
 
 ## 3. Stages
 
-Make each stage a set of small commits that can be reverted on their own. **Stop after each stage** and summarise what was done: commits (hash and subject), test counts, anything doubtful. Wait for Daniel before going on.
+Make each stage a set of small commits that can be reverted on their own. **Stop after each stage** and summarise what was done: commits (hash and subject), test counts, anything doubtful. Wait for the user before going on.
 
 1. **Rules engine and CLI (Core).**
    - Add a new class, for example Core\Organizer\RootFamilies.cs. Keep the v17 code in place until stage 3 replaces its callers.
@@ -99,7 +99,7 @@ Make each stage a set of small commits that can be reverted on their own. **Stop
 ## 4. Hard rules
 
 - Never push or open PRs. Commit only in the Organizer repo.
-- Leave others' untracked and uncommitted files alone: src\SEBlueprintOrganizer\README- publish.txt, src\SEBlueprintOrganizer.7z, and the Missiles *.json files (in C:\Users\[UserName]\source\repos\SE-script-Missiles). Never reset, never check out working files, never touch the git stash (stash@{0} is Daniel's).
+- Leave others' untracked and uncommitted files alone: src\SEBlueprintOrganizer\README- publish.txt, src\SEBlueprintOrganizer.7z, and the Missiles *.json files (in C:\Users\[UserName]\source\repos\SE-script-Missiles). Never reset, never check out working files, never touch the git stash (stash@{0} is the user's).
 - The real %APPDATA%\SpaceEngineers\Blueprints\local is read-only for you. Every write test runs in the %TEMP% sandbox (%TEMP%\bpo-sandbox, built by bpo-selftest.ps1). Don't run the app against the real data\ folder.
 - Never launch the GUI or take screenshots. The window-less audits in the selftest are fine. Never run tools\bpo-gui-shots.ps1.
 - Never close or kill running Organizer instances (the Tools copy or the Debug one) or Visual Studio. The Debug exe may be running and lock bin\Debug, so build Release.

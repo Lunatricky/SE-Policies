@@ -42,7 +42,7 @@ When two bots or sessions touch the same repo at the same time:
 - **Semantic version tags** (`v1.2.0`) on `main` for meaningful releases so builds and regressions are easy to trace.
 
 ## Safety
-- **Never rewrite published history** (`git push --force`, amending, or rebasing pushed commits) without Daniel's explicit OK.
+- **Never rewrite published history** (`git push --force`, amending, or rebasing pushed commits) without the user's explicit OK.
 - **Never commit secrets.** If one slips in, rotate it immediately — removing it from Git history is not enough.
 
 ## Project-type applicability

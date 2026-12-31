@@ -1,7 +1,7 @@
 # Flight Systems
 
 - **Repo:** `Lunatricky/FlightSystems`
-- **Mainframe path:** `C:\Users\[UserName]\source\repos\FlightSystems`
+- **Local path:** `C:\Users\[UserName]\source\repos\FlightSystems`
 - **Read:** [`../../universal/`](../../universal/README.md), [`../../categories/coding/domains/space-engineers/`](../../categories/coding/domains/space-engineers/README.md)
 
 | Path | What |

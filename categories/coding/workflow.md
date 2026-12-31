@@ -16,7 +16,7 @@ Extends [`../../universal/work-style.md`](../../universal/work-style.md) for sof
 - The next brief comes from the review: fixes first, then the next planned work.
 
 ## Delivery
-When a new build or update is ready, prioritize syncing the target repository folder on Mainframe (`C:\Users\[UserName]\source\repos\<repo>`) and pushing to GitHub when Daniel asks, since he usually runs apps from the repo folder.
+When a new build or update is ready, prioritize syncing the target repository folder on the user's PC (`C:\Users\[UserName]\source\repos\<repo>`) and pushing to GitHub when the user asks, since the user usually runs apps from the repo folder.
 
 ## Known issues
 Log recurring software issues in [`../../knowledge/`](../../knowledge/README.md). Check that folder first when troubleshooting.

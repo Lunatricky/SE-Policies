@@ -10,7 +10,7 @@
 
 - **Phase 1 (`7f68e1b`):** Persistent 3D color-coded trails, velocity vectors, 2D HUD telemetry tags, offline SP slow-motion (`1.0x`–`0.1x`, Pause, `+1` tick step), settings UI & XML persistence.
 - **Phase 2 (`4851b6e`):** War Thunder DX11 Sensor View shader pass (muted purplish-slate world + glowing team-colored grid highlights, terrain occlusion + `Ctrl+Alt+X` X-Ray toggle) and B1 custom missile impact detection (destruction, sudden deceleration `>= 35 m/s` from `> 40 m/s`, or `>= 2` block loss while moving `> 15 m/s`).
-- **Phase 3 (`626da63`):** Torch server companion (`SensorViewServer`) streaming server-truth tracks (15 Hz, up to 15 km) and impact events over channel `49271`, installed on both Pulsar client and Torch server on Mainframe.
+- **Phase 3 (`626da63`):** Torch server companion (`SensorViewServer`) streaming server-truth tracks (15 Hz, up to 15 km) and impact events over channel `49271`, installed on both Pulsar client and Torch server on the user's PC.
 - **Phase 5A-Live (`f2be677`, `2c7f767`):** Live block-accurate 3D grid silhouettes via `VRage.Render11` + `SensorMesh.hlsl` (with large-grid 65,536-actor traversal fix, LOD0 merged-mesh fallback, occlusion + X-Ray, and OBB fallback) — tested & verified in-game.
 - **Phase 5B (`a787ab7`, on `main` for Pulsar testing):** Event-driven post-hit block damage & destruction heatmap (`DamageHeatmapManager.cs`, instanced `SensorHeatmap.hlsl`, `Ctrl+Alt+H` toggle, yellow/orange/red penetration overlay).
 - **Phase 4A (`102df99`, merged onto `main` from staged `a10dc7c`):** Binary `.svreplay` format (now v2: adds `PhaseChange` events carrying Phase 6B `PhaseRgba` and `BallisticImpact` events; v1 files still readable), greedy-merged outer-hull proxy mesh snapshots, client SP background recorder (`Ctrl+Alt+R`, Auto-Record / Proxy Meshes checkboxes + Replay Rate slider in Settings, top-left `REC mm:ss` badge), and round-trip test `Tests/ReplayRoundTrip` (`dotnet run -c Release` -> PASS).
@@ -20,7 +20,7 @@
 - **Phase 6B (`d660505`, on `main`):** opt-in PB script phase protocol (`Echo("[SV:PHASE]")` / `SV_PHASE: X` in DetailedInfo, or `[SensorView] Phase=X / Color=#RRGGBB` in CustomData, polled every 10 ticks), per-segment phase-colored trails with built-in MissileGuidance/FlightSystems palette and hashed custom colors, HUD `Name [PHASE]` badge, and the *Script Phase-Colored Trails* Settings toggle.
 - **Phase 6C (`372b701`, on `main`):** throttled (6 Hz) range overlays for antennas & beacons (`MyRadioAntenna`, `MyBeacon`) with expanding/collapsing ON/OFF stealth pulse indicators, turret & CTC engagement spheres (`MyLargeTurretBase`, `IMyTurretControlBlock`, capped at 64 nearest), and exact asymmetric oriented sensor detection boxes (`MySensorBlock`), with 3 Settings toggles (`ShowAntennaRanges`, `ShowTurretRanges`, `ShowSensorZones`, all default `false`).
 
-> **Testing Gate:** Wait for Daniel's feedback from his first in-game test of Phases 1–3 before starting Phase 4 (or start Phase 4A once he gives the green light). Any fixes from that test become Phase 3.5 before Phase 4A.
+> **Testing Gate:** Wait for the user's feedback from their first in-game test of Phases 1–3 before starting Phase 4 (or start Phase 4A once the user gives the green light). Any fixes from that test become Phase 3.5 before Phase 4A.
 
 ---
 
@@ -124,7 +124,7 @@ Goal: Make Sensor View an end-to-end debugging workbench for `MissileGuidance`, 
 
 ## Execution Workflow via `grok-bridge`
 
-Every sub-phase (4A, 4B, 4C, 5A, 5B, 6A, 6B, 6C) runs in a fresh, repo-confined `grok-bridge.exe` session on Mainframe:
+Every sub-phase (4A, 4B, 4C, 5A, 5B, 6A, 6B, 6C) runs in a fresh, repo-confined `grok-bridge.exe` session on the user's PC:
 
 ```powershell
 $env:GROK_SANDBOX = "enabled"
@@ -139,5 +139,5 @@ C:\Users\[UserName]\.grok\bin\grok-bridge.exe new `
 1. Write a focused brief (scope, files to touch, C# 7.3 constraints, acceptance criteria).
 2. Run `grok-bridge.exe new` confined to `C:\Users\[UserName]\source\repos\SE-plugin-SensorView`.
 3. Inspect `git status` and `git diff --stat`, run `dotnet build SESensorView.sln -c Release`, and verify 0 errors / 0 warnings.
-4. Make one clean commit for the sub-phase (never push unless Daniel asks).
+4. Make one clean commit for the sub-phase (never push unless the user asks).
 5. Update this roadmap with the commit hash and any notes.

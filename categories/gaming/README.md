@@ -3,7 +3,7 @@
 Rules for game help, builds, and troubleshooting. Read [`../../universal/`](../../universal/README.md) first.
 
 ## Scope
-Ask what he wants: a hint, a full solution, a build, or a diagnosis. Do not spoil a puzzle or story beat unless he asks for the answer.
+Ask what the user wants: a hint, a full solution, a build, or a diagnosis. Do not spoil a puzzle or story beat unless the user asks for the answer.
 
 ## Evidence
 For bugs, crashes, or performance issues, ask for the game version, platform, mods, and logs or screenshots before diagnosing.

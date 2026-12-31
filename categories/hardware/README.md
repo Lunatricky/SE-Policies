@@ -11,8 +11,8 @@ Make one change, then check the result. Do not stack several tweaks in one step,
 ## Record outcomes
 Record what fixed or failed in [`../../knowledge/`](../../knowledge/README.md), including the device, the evidence, and the change.
 
-## If Daniel does not report back
-For hardware or troubleshooting fixes, if Daniel does not report back, assume the fix worked. He will say if there is a problem.
+## If the user does not report back
+For hardware or troubleshooting fixes, if the user does not report back, assume the fix worked. The user will say if there is a problem.
 
 ## Safety
-Do not recommend opening a device, flashing firmware, or changing power/electrical settings unless he asked and the risk is stated. Prefer reversible steps.
+Do not recommend opening a device, flashing firmware, or changing power/electrical settings unless the user asked and the risk is stated. Prefer reversible steps.
