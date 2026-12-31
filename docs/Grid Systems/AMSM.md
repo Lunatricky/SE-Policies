@@ -238,3 +238,9 @@ Daniel's decision: staggered rows are the default for every head. This supersede
 - LCD: `Job #N paused, dug X: mine resumes`; menu job line `Paused`. `SameTarget` was removed (replaced by `NearTarget`, also used for the "job running" check).
 - Standoff keep-out (`BuildAllowedShafts`, `ReadyWorkersCanSeparate`, `StandoffInMother`, `MotherBox`): a frontier shaft whose standoff point (cell mouth - DigDir x max(SafeStandoff, Standoff)) is closer than max(5, worker reported radius) + 2 m to the mother's construct box (`ComputeMotherBounds`, `DistanceToObb` in the mother grid frame) is not handed out. If that leaves no allowed shaft, last action `Shaft standoff inside mother: move mother`. Such shafts stay open, so the job does not finish until the mother moves.
 - Size: AMSM 94,635 -> 94,933 (keep-out) -> **95,436** (paused jobs).
+
+## Channel-checked unicast, listener follows ChannelTag (2026-12-31) (`Features/DockBeacon.cs` → `Listen`, `ProcessIncomingIgc`; `Program.cs`)
+- Unicast messages whose tag is not the current ChannelTag are dropped (`ProcessIncomingIgc`).
+- `Listen` (constructor and start of every `Main`) re-registers the broadcast listener when ChannelTag changes, so a Custom Data change applied by `reload`, the menu or the Custom Data sync takes effect without a recompile. Workers still on the old channel are not heard any more.
+- Workers: `dock` and `recall` (RCL) now bind free, undocked workers on the same channel to this mother, which then request a dock as usual (see AMSW.md, 2026-12-31). The mother side needed no change: REG/DREQ from a worker bound to this mother pass `ClaimWorker`, and the DREQ queues it for a connector or a hover slot.
+- Size: AMSM 95,436 -> **95,544**.
