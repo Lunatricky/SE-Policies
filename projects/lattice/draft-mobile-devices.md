@@ -62,7 +62,7 @@ portable://<device-key>/<storage-key>/<segment>/<segment>/…
 - `device-key`: a stable id for the physical device. Windows: derived from the WPD device serial number (`WPD_DEVICE_SERIAL_NUMBER`) when present, otherwise from the PnP device id. Linux/GVFS: derived from the `mtp:host=` mount name (bus/device or serial). It must survive unplug/replug so saved sessions and interrupted jobs can find the same phone again.
 - `storage-key`: the storage's persistent unique id (`WPD_OBJECT_PERSISTENT_UNIQUE_ID`) or, on GVFS, the storage folder name.
 - Segments are the display names on the device, percent-encoded so `/`, `%` and control characters in device names cannot change the path structure.
-- Examples: `portable://a56-R58N/internal`, `portable://a56-R58N/internal/DCIM/Camera/20261224_101500.jpg`.
+- Examples: `portable://phone-XXXX/internal`, `portable://phone-XXXX/internal/DCIM/Camera/20261224_101500.jpg`.
 
 Why a URI and not the GVFS path on Linux: one scheme on both platforms lets the UI, session file, job journal and interrupted-jobs panel treat devices the same way, and lets Lattice show friendly names and apply device-specific safety rules (permanent-delete confirmation) even when the underlying path is an ordinary GVFS folder.
 
