@@ -20,6 +20,10 @@ This is the only precedence statement. Other files point here.
 | Personal organization | universal, then [`categories/personal-organization/`](categories/personal-organization/README.md) |
 | A named project | the matching [`projects/<name>/README.md`](projects/README.md) |
 | A recurring failure | [`knowledge/`](knowledge/README.md) |
+| Role-based team work | [`roles/`](roles/README.md) and [`teams.md`](teams.md) |
+| Team handoff files | [`templates/`](templates/README.md) |
+
+Role-based bots read `universal/`, their role file, `teams.md`, and their theme's category, domain, and project files only. The liaison keeps rules minimal; see [`roles/liaison.md`](roles/liaison.md). Team handoffs use the templates; filled copies live in the project repo under `docs/team/`.
 
 `archive/` is old material. Bots do not read it by default.
 

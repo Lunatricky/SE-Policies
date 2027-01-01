@@ -1,0 +1,54 @@
+# Teams
+
+Teams are organized by theme, not per project. Role duties are in [`roles/README.md`](roles/README.md). This file may name the bots.
+
+**Dev** is shared across all teams.
+
+## Space Engineers
+
+All Space Engineers scripts, plugins, mods, and apps.
+
+| Role | Bot |
+|---|---|
+| Liaison | Ping |
+| Analyst | Ship Systems Overseer |
+| Tester | SE Tester |
+| Dev | Dev (shared) |
+
+## Apps
+
+Desktop and mobile apps, including Lattice and ClassicGames.
+
+| Role | Bot |
+|---|---|
+| Liaison | Blob |
+| Analyst | Apps Analyst (also tests until a tester is added) |
+| Dev | Dev (shared) |
+
+## Infrastructure
+
+The bots' own workflow: this policy repo, the rulebook, and grok-bridge. Also the Union VMs and servers the user and friends use for work and development. Union is a host name.
+
+| Role | Bot |
+|---|---|
+| Liaison | Coms |
+| Analyst | Infra Analyst (also tests until a tester is added) |
+| Dev | Dev (shared) |
+
+## How work moves
+
+- One phase at a time. The next phase starts only after a clean test report.
+- The user stays out of the loop unless their opinion is needed.
+- Handoffs happen through files in the project repo, not chat. Templates: [`templates/README.md`](templates/README.md).
+
+## Escalation
+
+Pull the user in when:
+
+- A tradeoff would change the vision
+- Anything is irreversible or costly
+- Rules conflict
+- A blocker is still unsolved after one honest attempt
+- **Infrastructure also:** anything that affects other people's access or data
+
+This list starts generic and grows when a new kind of decision needs the user.
