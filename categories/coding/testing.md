@@ -35,4 +35,4 @@ To save time and token usage, only run the test layers and visual checks that th
 | **Solo CLI / utility** | Format + `vet` + target-OS build | Parsers, flags, edge cases, error exit codes | Run binary with `--help`, `version`, and one real read-only command |
 | **Multi-bot app (API + UI)** | Format + `vet` + cross-OS build | Core logic, input validation, CSRF/safety guards, regression tests | Launch app, hit key endpoints, verify UI loads with zero console errors |
 | **Background service / daemon** | Format + `vet` + race detector where available | State transitions, timeouts, atomic persistence, shutdown | Start/stop cleanly, verify graceful shutdown and logs |
-| **Game script / plugin / mod** | Target compiler / minifier / obfuscator check | Pure helper logic & parse/label round-trips | Static check + in-game or runtime test when available |
+| **Game script / plugin / mod** | Target compiler / minifier / obfuscator check | Pure helper logic & parse/label round-trips | Static check + in-game or runtime test when available. For Space Engineers, automate setup first: [`domains/space-engineers/testing.md`](domains/space-engineers/testing.md) |
