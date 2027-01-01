@@ -1,4 +1,4 @@
-# Teams
+﻿# Teams
 
 Teams are organized by theme, not per project. Role duties are in [`roles/README.md`](roles/README.md). This file may name the bots.
 
@@ -17,7 +17,7 @@ All Space Engineers scripts, plugins, mods, and apps.
 
 ## Apps
 
-Desktop and mobile apps, including Lattice and ClassicGames.
+Desktop and mobile apps, including Lattice, ClassicGames, and NetVigil.
 
 | Role | Bot |
 |---|---|
