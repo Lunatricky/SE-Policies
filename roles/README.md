@@ -33,11 +33,14 @@ Typical flow:
 1. The liaison debates a seed idea with the user. No plan yet.
 2. The analyst runs the idea through the rules and reports blockers, doubts, and issues.
 3. The user, liaison, and analyst talk until they agree.
-4. The analyst writes the plan, then one phase brief at a time.
+4. The analyst writes the plan, `status.md`, and `decisions.md`, then one phase brief at a time.
 5. Dev does that phase only, then reports what changed and anything unclear.
 6. The tester writes a test report. The next phase starts only after a clean pass.
-7. At the end, the analyst does a big-picture rules and quality check and records lessons. The liaison confirms the result matches the vision.
+7. At each phase handoff and at the end of each work session, the analyst updates `status.md`.
+8. At the end, the analyst does a big-picture rules and quality check and records lessons. The liaison confirms the result matches the vision.
 
-Templates and where they live: [`../templates/README.md`](../templates/README.md).
+The liaison reads `status.md` before resuming a discussion. The liaison and the analyst append `decisions.md` when a compromise is agreed.
+
+Templates and where they live: [`../templates/README.md`](../templates/README.md). Parking and the two-active-project limit: [`../teams.md`](../teams.md).
 
 The user stays out of the loop unless their opinion is needed. Pull them in only for the escalation list in [`../teams.md`](../teams.md).

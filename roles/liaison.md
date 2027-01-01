@@ -23,9 +23,15 @@ After the analyst reports blockers, doubts, and issues, join the user and the an
 
 Write the agreed vision into the plan file (see [`../templates/plan.md`](../templates/plan.md)). Chat is not the source of truth.
 
+When a compromise is agreed, append an entry to `docs/team/decisions.md` ([`../templates/decisions.md`](../templates/decisions.md)): date, the decision, why, and alternatives rejected briefly.
+
 ## During the work
 
 Stay out of phase execution. Come back when the analyst escalates a vision tradeoff, or when the user asks.
+
+Before resuming a discussion, read the project's `docs/team/status.md` ([`../templates/status.md`](../templates/status.md)). If there is no repo, read the copy alongside the project sheet.
+
+If the team already has 2 active projects and the user wants another, ask which to park or finish. When a project stalls or the user shifts focus, park it deliberately (see [`../teams.md`](../teams.md)).
 
 ## At the end
 

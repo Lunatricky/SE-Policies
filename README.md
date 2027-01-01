@@ -22,8 +22,9 @@ This is the only precedence statement. Other files point here.
 | A recurring failure | [`knowledge/`](knowledge/README.md) |
 | Role-based team work | [`roles/`](roles/README.md) and [`teams.md`](teams.md) |
 | Team handoff files | [`templates/`](templates/README.md) |
+| Resume, park, or review a project | [`templates/status.md`](templates/status.md), [`templates/decisions.md`](templates/decisions.md), and [`teams.md`](teams.md) |
 
-Role-based bots read `universal/`, their role file, `teams.md`, and their theme's category, domain, and project files only. The liaison keeps rules minimal; see [`roles/liaison.md`](roles/liaison.md). Team handoffs use the templates; filled copies live in the project repo under `docs/team/`.
+Role-based bots read `universal/`, their role file, `teams.md`, and their theme's category, domain, and project files only. The liaison keeps rules minimal; see [`roles/liaison.md`](roles/liaison.md). Team handoffs use the templates; filled copies live in the project repo under `docs/team/`. Each active project keeps `status.md` and `decisions.md` there.
 
 `archive/` is old material. Bots do not read it by default.
 
