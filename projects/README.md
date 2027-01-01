@@ -2,6 +2,8 @@
 
 Each folder is a short sheet plus the project docs that still live in this library. Moving those docs into the project's own repo is a later step.
 
+Active projects keep `docs/team/status.md` in the project repo. If a project has no repo yet, keep `status.md` alongside its sheet here. Template: [`../templates/status.md`](../templates/status.md).
+
 | Project | Repo | Sheet |
 |---|---|---|
 | NetVigil | `Lunatricky/netvigil` | [`netvigil/`](netvigil/README.md) |

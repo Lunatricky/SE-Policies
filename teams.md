@@ -40,6 +40,17 @@ The bots' own workflow: this policy repo, the rulebook, and grok-bridge. Also th
 - One phase at a time. The next phase starts only after a clean test report.
 - The user stays out of the loop unless their opinion is needed.
 - Handoffs happen through files in the project repo, not chat. Templates: [`templates/README.md`](templates/README.md).
+- Every active project keeps `docs/team/status.md` and `docs/team/decisions.md`. If there is no repo, keep `status.md` alongside the project sheet.
+
+## Active projects and parking
+
+Each team keeps at most **2** active projects. Starting a new one means parking or finishing another; ask the user which.
+
+When a project stalls or the user shifts focus, park it deliberately: set `status.md` to Parked and add a one-line how-to-resume note. Parked projects cost nothing. Do not nag about them except in the weekly digest.
+
+## Weekly digest
+
+A weekly digest summarizes all teams: open, stalled, waiting on the user, and parked. Build it from `status.md` files, decision logs, and open PRs.
 
 ## Escalation
 
