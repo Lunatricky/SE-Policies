@@ -27,7 +27,7 @@ Automated checks and CI first, then judgment. Say how you know each result.
 
 ## Evidence
 
-Logs, command output, screenshots, or in-game notes. No secrets.
+Logs, command output, screenshots, or in-game notes. No secrets. For an in-game test, note what was already set up and what the user still did by hand.
 
 ## Recommendation
 

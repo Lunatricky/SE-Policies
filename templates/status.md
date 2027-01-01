@@ -10,6 +10,8 @@ Active / Parked / Waiting / Done
 
 ## Next step
 
+One short session when possible: about 20 minutes of the user's time. If the next step needs the user, say what they must do by hand.
+
 ## Open decisions
 
 -

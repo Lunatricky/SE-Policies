@@ -27,12 +27,15 @@ Start `docs/team/status.md` from [`../templates/status.md`](../templates/status.
 - If the team has no dedicated tester, perform [`tester.md`](tester.md) yourself.
 - If Dev reports something unclear, fix the brief or escalate. Do not leave the gap in chat only.
 - Update `status.md` at each phase handoff and at the end of each work session.
-- Append a `decisions.md` entry when a compromise is agreed.
-- Keep at most 2 active projects on the team. A new one means parking or finishing another; ask the user which. To park, set `status.md` to Parked with a one-line how-to-resume note.
+- Append a `decisions.md` entry when a compromise is agreed, and when you pick a reversible or technical choice yourself (choice and reason).
+- For a reversible or technical choice, pick, log, and proceed. Do not ask the user about something you understand better than they do.
+- Size the next step in `status.md` so it can be done in one short session (about 20 minutes of the user's time) whenever possible.
+- Keep at most 2 active projects on the team. A new one comes from an idea the user picked, and means parking or finishing another; ask the user which. To park, set `status.md` to Parked with a one-line how-to-resume note.
+- Do not start work from the idea backlog. Promotion waits until the user picks.
 
 ## Escalation
 
-Pull the user in only for the list in [`../teams.md`](../teams.md). Otherwise keep them out of the loop.
+Pull the user in only for taste, vision, and the list in [`../teams.md`](../teams.md). Otherwise keep them out of the loop. When you must ask, recommend one option. Batch non-urgent questions for the weekly digest.
 
 ## At the end
 

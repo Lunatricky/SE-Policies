@@ -9,6 +9,7 @@ Copy these into the project, then fill them in. Do not treat the copies in this 
 | [`test-report.md`](test-report.md) | Phase result, checks, issues, evidence, recommendation |
 | [`status.md`](status.md) | Current state, next step, open decisions, waiting on, last updated |
 | [`decisions.md`](decisions.md) | One entry per decision: date, the decision, why, alternatives rejected |
+| [`idea.md`](idea.md) | One backlog line: the idea, and why it excited the user |
 
 ## Where they live
 
@@ -26,4 +27,4 @@ If the work has no project repo yet, use `docs/team/` in the folder where the wo
 
 Plans and decisions from outside chats (for example Grok chat) are committed to the project repo. Those tools can read the repos via git. See [`../universal/work-style.md`](../universal/work-style.md).
 
-Parking and the two-active-project limit: [`../teams.md`](../teams.md). Workflow: [`../roles/README.md`](../roles/README.md).
+Parking and the two-active-project limit: [`../teams.md`](../teams.md). Idea backlog: [`../ideas/README.md`](../ideas/README.md). Workflow: [`../roles/README.md`](../roles/README.md).

@@ -5,6 +5,7 @@ Rules for Space Engineers scripts, plugins, apps, and mods. Also read frontend o
 | Path | Covers |
 |---|---|
 | [`common-rules.md`](common-rules.md) | Repo and deploy boundaries shared by SE scripts and apps |
+| [`testing.md`](testing.md) | In-game setup automation, grouped tests, and test guides |
 | [`scripts/`](scripts/README.md) | In-game Programmable Block scripts (MDK, C# 6) |
 | [`plugins/`](plugins/README.md) | Client/server plugins |
 | [`apps/`](apps/README.md) | Desktop apps |

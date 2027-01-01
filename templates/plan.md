@@ -26,4 +26,4 @@ Simple phases, in order. One phase at a time.
 
 ## Open questions
 
--
+Questions that still need the user. Each one includes a recommendation. Technical choices the bot can make belong in `decisions.md`, not here.

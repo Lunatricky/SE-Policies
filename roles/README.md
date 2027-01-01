@@ -11,7 +11,7 @@ Keep context lean. Each bot reads:
 3. [`../teams.md`](../teams.md) for the roster and escalation list
 4. Its theme's matching category, domain, and project files
 
-Skip other roles' files, other themes, and [`../archive/`](../archive/). Open [`../knowledge/`](../knowledge/README.md) when a similar failure may already be recorded. The liaison keeps rules deliberately minimal; see [`liaison.md`](liaison.md).
+Skip other roles' files, other themes, and [`../archive/`](../archive/). Open [`../knowledge/`](../knowledge/README.md) when a similar failure may already be recorded. The liaison keeps rules deliberately minimal and also keeps the team's idea backlog; see [`liaison.md`](liaison.md) and [`../ideas/README.md`](../ideas/README.md).
 
 ## Roles
 
@@ -30,7 +30,7 @@ Handoffs happen through files in the project repo, not chat. If a decision is ma
 
 Typical flow:
 
-1. The liaison debates a seed idea with the user. No plan yet.
+1. The liaison captures a seed idea on the team's idea backlog. Nothing is built from it. When the user picks an idea, the liaison debates and shapes it. No plan yet.
 2. The analyst runs the idea through the rules and reports blockers, doubts, and issues.
 3. The user, liaison, and analyst talk until they agree.
 4. The analyst writes the plan, `status.md`, and `decisions.md`, then one phase brief at a time.
@@ -43,4 +43,4 @@ The liaison reads `status.md` before resuming a discussion. The liaison and the 
 
 Templates and where they live: [`../templates/README.md`](../templates/README.md). Parking and the two-active-project limit: [`../teams.md`](../teams.md).
 
-The user stays out of the loop unless their opinion is needed. Pull them in only for the escalation list in [`../teams.md`](../teams.md).
+The user stays out of the loop unless their opinion is needed. Bots decide reversible and technical questions themselves and log them. Pull the user in only for taste, vision, and the escalation list in [`../teams.md`](../teams.md). Non-urgent asks wait for the weekly digest.
