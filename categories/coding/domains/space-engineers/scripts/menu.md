@@ -18,3 +18,11 @@
 - **Partial files must be listed in the `.csproj`** (`<Compile Include="Domain\X.cs" />`). A new file MDK does not compile is silently missing.
 - **Do not rewrite a block's Custom Data that fails `MyIni.TryParse`.** Skip the write; never replace text the player wrote with a fresh template.
 - **Number text on the wire (GPS, IGC, Storage) uses `.` as the decimal separator**, but `System.Globalization` is not available. Write with `d.ToString("R").Replace(',', '.')` and parse by mapping `.` and `,` to the current decimal separator before `double.TryParse`.
+
+## Consistent menus across scripts
+
+- **Keep menus consistent across all Space Engineers scripts.** The reference is the AMS LCD and menu style (AMSW/AMSM). New and changed menus follow its existing menu style and page organization.
+- **Current reference in Grid Systems:** `AMSM/Features/Menu.cs` (`partial class Program`: `BuildMenuRows`, `DrawMenuSprites`, `DrawMenuGrid`, `ReadMenuKeys`). AMSW currently has no menu.
+- **Order:** improving AMSW's LCD and menu is planned first. The improved AMS style then becomes the reference. Alignment rollouts to other scripts wait until that improvement lands; update the reference path here and in `lcd.md` when it does.
+- **Shared drawing and menu code:** use it where it makes sense (for example linked files in Grid Systems `Shared/`), while keeping each deployed script under 100,000 characters. AMS and Flight Systems deployed output changes only on purpose.
+- **Applies to** current and future phases, including Combat Drone, Dock Control and Dock Pilot when they draw anything, and to existing scripts when they are next touched for LCD or menu work. LCD consistency: [`lcd.md`](lcd.md#consistent-lcds-and-menus-across-scripts).
