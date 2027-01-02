@@ -19,3 +19,11 @@
 - Leaving any screen that reads cockpit keys keeps the shared menu seat hold until the menu seat has no move or roll input (`Shared/SeatHold.cs`; see [`settled.md`](settled.md)).
 - Call `Echo(_lastText)` on every `Main()` tick, even when status text and LCDs are only rebuilt periodically or on change. Reuse the cached string. Skipping `Echo()` on a tick clears the PB's DetailedInfo.
 - Sprite rules: a `TEXT` sprite's `RotationOrScale` is a font scale (about 28.8 px of line height per 1.0). Sprite coordinates are on the texture; the visible area starts at `(TextureSize - SurfaceSize) / 2`. Use `MeasureStringInPixels` to fit text. Wrap the visible area in `CLIP_RECT`.
+
+## Consistent LCDs and menus across scripts
+
+- **Keep LCDs and menus consistent across all Space Engineers scripts.** The reference is the AMS LCD and menu style (AMSW/AMSM). New LCD panels reuse its established sprite layout and drawing approach. For menus, see [`menu.md`](menu.md#consistent-menus-across-scripts).
+- **Current reference in Grid Systems:** `AMSM/Features/Display.cs` (`partial class Program`: `DrawInfoSprites`, `DrawCard`, `DrawLine`, `Viewport`). `AMSW/Features/Display.cs` currently writes Echo output only and is not a sprite reference.
+- **Order:** improving AMSW's LCD and menu is planned first. The improved AMS style then becomes the reference. Alignment rollouts to other scripts wait until that improvement lands; update the reference paths here and in `menu.md` when it does.
+- **Shared drawing and menu code:** use it where it makes sense (for example linked files in Grid Systems `Shared/`), while keeping each deployed script under 100,000 characters. AMS and Flight Systems deployed output changes only on purpose.
+- **Applies to** current and future phases, including Combat Drone, Dock Control and Dock Pilot when they draw anything, and to existing scripts when they are next touched for LCD or menu work.
